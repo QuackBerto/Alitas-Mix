@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,10 +7,10 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <title>Brasa &amp; Alitas</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#ea580c" />
+  <meta name="theme-color" content="#0b0d12" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Brasa & Alitas" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,54 +19,158 @@
     html, body {
       overscroll-behavior: none;
       touch-action: manipulation;
-      background: #f8fafc;
+      background-color: #0b0d12;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(234, 88, 12, 0.16), transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(245, 158, 11, 0.10), transparent 38%);
+      background-attachment: fixed;
+      color: #f4f4f5;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem); }
+
+    /* Transiciones y animaciones */
     .view-section { display: none; }
-    .view-section.active { display: block; }
+    .view-section.active {
+      display: block;
+      animation: viewFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes viewFadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-anim {
+      animation: cardPopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalSheetUp {
+      from { opacity: 0; transform: translateY(42px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-backdrop { animation: modalBackdropIn 0.2s ease-out both; }
+    .modal-sheet { animation: modalSheetUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    @keyframes toastDrop {
+      0% { opacity: 0; transform: translate(-50%, -18px) scale(0.92); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-anim { animation: toastDrop 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    @keyframes badgeBounce {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.38); }
+      70% { transform: scale(0.9); }
+    }
+    .badge-pop { animation: badgeBounce 0.38s ease; }
+
+    @keyframes emberFloat {
+      0%, 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.55)); }
+      50% { transform: translateY(-4px) scale(1.06); filter: drop-shadow(0 0 16px rgba(251, 146, 60, 0.9)); }
+    }
+    .ember-pulse { animation: emberFloat 2.2s ease-in-out infinite; }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #161a23 25%, #232938 50%, #161a23 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    @keyframes statusGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    .live-dot { animation: statusGlow 1.8s infinite; }
+
+    .glass-surface {
+      background: rgba(17, 20, 28, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .ember-card {
+      background: linear-gradient(180deg, #171b24 0%, #12151d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .ember-input {
+      background: #0f1219;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #f4f4f5;
+    }
+    .ember-input:focus {
+      outline: none;
+      border-color: #f97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+    }
+    .ember-input::placeholder { color: #71717a; }
+    select.ember-input option { background: #141821; color: #f4f4f5; }
   </style>
 </head>
-<body class="pb-24 text-slate-900 select-none">
+<body class="pb-24 text-zinc-100 select-none">
 
-  <!-- HEADER SUPERIOR FIJO -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-    <div id="brandLogo" class="flex items-center gap-2 cursor-pointer">
-      <div class="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center text-lg font-black shadow-sm">🔥</div>
+  <!-- HEADER SUPERIOR FIJO (DARK GLASS) -->
+  <header class="sticky top-0 z-30 glass-surface border-b border-white/10 px-4 py-3 flex items-center justify-between">
+    <div id="brandLogo" class="flex items-center gap-2.5 cursor-pointer active:scale-95 transition">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 text-white flex items-center justify-center text-xl font-black shadow-lg shadow-orange-600/30 ember-pulse">🔥</div>
       <div>
-        <h1 class="font-extrabold text-base leading-tight tracking-tight">Brasa &amp; Alitas</h1>
-        <p class="text-[11px] text-emerald-600 font-semibold">● Abierto ahora · 25-35 min</p>
+        <h1 class="font-black text-base leading-tight tracking-tight text-white">Brasa &amp; Alitas</h1>
+        <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block live-dot"></span> Abierto · 25-35 min
+        </p>
       </div>
     </div>
-    <button onclick="switchClientTab('profile')" class="bg-amber-100 text-amber-900 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+    <button onclick="switchClientTab('profile')" class="bg-amber-500/15 border border-amber-400/30 text-amber-300 px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition shadow-sm">
       <span>⭐</span> <span id="headerPointsLabel">Mis Puntos</span>
     </button>
   </header>
 
   <!-- ========================================================= -->
-  <!-- VISTA 1: MENÚ PRINCIPAL (ESTILO UBER EATS)                -->
+  <!-- VISTA 1: MENÚ PRINCIPAL (DARK GRILL + ANIMACIONES)        -->
   <!-- ========================================================= -->
   <div id="view-menu" class="view-section active max-w-5xl mx-auto">
     <!-- Banners de Promociones -->
-    <section id="promoBannerWrap" class="hidden px-4 pt-3">
-      <div id="promoBannerList" class="flex gap-2.5 overflow-x-auto no-scrollbar"></div>
+    <section id="promoBannerWrap" class="hidden px-4 pt-3.5">
+      <div id="promoBannerList" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
     <!-- Buscador y Categorías -->
-    <section class="px-4 pt-3 space-y-3">
+    <section class="px-4 pt-3.5 space-y-3">
       <div class="relative">
-        <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+        <span class="absolute left-3.5 top-3 text-zinc-400 text-sm">🔍</span>
         <input id="searchInput" type="text" placeholder="Buscar alitas, hamburguesas, combos..." oninput="renderMenu()"
-          class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 select-text" />
+          class="w-full ember-input rounded-2xl pl-10 pr-4 py-2.5 text-sm transition select-text" />
       </div>
       <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
-    <!-- Grid de Platillos -->
+    <!-- Grid de Platillos / Estado de carga animado -->
     <main id="menuGrid" class="px-4 pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-      <div class="col-span-full text-center py-14 text-slate-400 text-sm">Cargando menú desde Google Sheets...</div>
+      <div class="col-span-full space-y-3.5 py-2">
+        <div class="flex flex-col items-center justify-center py-6 gap-2.5 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-2xl ember-pulse">🔥</div>
+          <p class="text-sm font-bold text-zinc-200 tracking-tight">Cargando menú desde la base de datos...</p>
+          <p class="text-[11px] text-zinc-500">Preparando la parrilla y tus promociones activas</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div class="ember-card rounded-2xl p-3 flex sm:flex-col gap-3"><div class="w-24 h-24 sm:w-full sm:h-36 rounded-xl skeleton-shimmer shrink-0"></div><div class="flex-1 space-y-2 py-1"><div class="h-3 w-1/3 rounded skeleton-shimmer"></div><div class="h-4 w-3/4 rounded skeleton-shimmer"></div><div class="h-3 w-full rounded skeleton-shimmer"></div></div></div>
+          <div class="ember-card rounded-2xl p-3 flex sm:flex-col gap-3"><div class="w-24 h-24 sm:w-full sm:h-36 rounded-xl skeleton-shimmer shrink-0"></div><div class="flex-1 space-y-2 py-1"><div class="h-3 w-1/3 rounded skeleton-shimmer"></div><div class="h-4 w-2/3 rounded skeleton-shimmer"></div><div class="h-3 w-full rounded skeleton-shimmer"></div></div></div>
+          <div class="ember-card rounded-2xl p-3 flex sm:flex-col gap-3"><div class="w-24 h-24 sm:w-full sm:h-36 rounded-xl skeleton-shimmer shrink-0"></div><div class="flex-1 space-y-2 py-1"><div class="h-3 w-1/3 rounded skeleton-shimmer"></div><div class="h-4 w-4/5 rounded skeleton-shimmer"></div><div class="h-3 w-full rounded skeleton-shimmer"></div></div></div>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -75,60 +179,59 @@
   <!-- ========================================================= -->
   <div id="view-cart" class="view-section max-w-2xl mx-auto px-4 pt-4 space-y-4">
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-black">🛒 Mi Carrito</h2>
-      <button id="btnClearCart" onclick="clearCart()" class="hidden text-xs font-bold text-red-500">Vaciar todo</button>
+      <h2 class="text-xl font-black text-white">🛒 Mi Carrito</h2>
+      <button id="btnClearCart" onclick="clearCart()" class="hidden text-xs font-bold text-red-400 active:scale-95">Vaciar todo</button>
     </div>
 
-    <div id="cartEmptyState" class="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-3">
-      <div class="text-4xl">🍗</div>
-      <p class="font-extrabold text-base">Tu carrito está vacío</p>
-      <p class="text-xs text-slate-500">Agrega alitas, hamburguesas o combos para comenzar tu pedido y acumular puntos.</p>
-      <button onclick="switchClientTab('menu')" class="bg-orange-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold active:scale-95 transition">Explorar Menú</button>
+    <div id="cartEmptyState" class="ember-card rounded-3xl p-8 text-center space-y-3 card-anim">
+      <div class="text-5xl ember-pulse inline-block">🍗</div>
+      <p class="font-extrabold text-base text-white">Tu carrito está vacío</p>
+      <p class="text-xs text-zinc-400">Agrega alitas, hamburguesas o combos para comenzar tu pedido y acumular puntos.</p>
+      <button onclick="switchClientTab('menu')" class="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-6 py-2.5 rounded-xl text-xs font-extrabold shadow-lg shadow-orange-600/25 active:scale-95 transition">Explorar Menú</button>
     </div>
 
     <div id="cartContentWrap" class="hidden space-y-4">
-      <!-- Lista de items -->
       <div id="cartItemsList" class="space-y-2.5"></div>
 
       <!-- Cupón -->
-      <div class="bg-white border border-slate-200 p-3.5 rounded-2xl space-y-2">
-        <label class="text-xs font-bold text-slate-700">🎟️ ¿Tienes un cupón de descuento?</label>
+      <div class="ember-card p-3.5 rounded-2xl space-y-2">
+        <label class="text-xs font-bold text-zinc-300">🎟️ ¿Tienes un cupón de descuento?</label>
         <div class="flex gap-2">
-          <input id="couponInput" type="text" placeholder="Ej. BIENVENIDO10" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs uppercase select-text" />
-          <button onclick="applyCoupon()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold active:scale-95">Aplicar</button>
+          <input id="couponInput" type="text" placeholder="Ej. BIENVENIDO10" class="flex-1 ember-input rounded-xl px-3 py-2 text-xs uppercase select-text" />
+          <button onclick="applyCoupon()" class="bg-orange-600 text-white px-4 rounded-xl text-xs font-extrabold active:scale-95 transition">Aplicar</button>
         </div>
         <p id="couponMsg" class="text-xs font-semibold"></p>
       </div>
 
       <!-- Datos de entrega -->
-      <div class="bg-white border border-slate-200 p-4 rounded-2xl space-y-3">
-        <h3 class="text-xs font-extrabold uppercase text-slate-500">Datos de tu pedido</h3>
+      <div class="ember-card p-4 rounded-2xl space-y-3">
+        <h3 class="text-xs font-extrabold uppercase text-zinc-400 tracking-wider">Datos de tu pedido</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="coName" type="text" placeholder="Tu nombre completo" onchange="saveProfileLocal()" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm select-text" />
-          <input id="coPhone" type="tel" maxlength="10" placeholder="WhatsApp (10 dígitos)" onchange="syncCustomerFromCheckout()" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm select-text" />
+          <input id="coName" type="text" placeholder="Tu nombre completo" onchange="saveProfileLocal()" class="ember-input rounded-xl px-3 py-2.5 text-sm select-text" />
+          <input id="coPhone" type="tel" maxlength="10" placeholder="WhatsApp (10 dígitos)" onchange="syncCustomerFromCheckout()" class="ember-input rounded-xl px-3 py-2.5 text-sm select-text" />
         </div>
 
         <!-- Canje de Puntos -->
-        <div id="usePointsBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between">
+        <div id="usePointsBox" class="hidden bg-amber-500/10 border border-amber-400/30 rounded-xl p-3 flex items-center justify-between">
           <div>
-            <p class="text-xs font-extrabold text-amber-900">⭐ Tienes <span id="coAvailPts">0</span> puntos ($<span id="coAvailMxn">0</span> MXN)</p>
-            <p class="text-[11px] text-amber-700">Activa para descuento o compra gratis</p>
+            <p class="text-xs font-extrabold text-amber-300">⭐ Tienes <span id="coAvailPts">0</span> puntos ($<span id="coAvailMxn">0</span> MXN)</p>
+            <p class="text-[11px] text-amber-200/75">Activa para descuento o compra gratis</p>
           </div>
-          <input id="usePointsToggle" type="checkbox" onchange="renderCartSummary()" class="w-5 h-5 accent-orange-600" />
+          <input id="usePointsToggle" type="checkbox" onchange="renderCartSummary()" class="w-5 h-5 accent-orange-500" />
         </div>
 
         <!-- Tipo de entrega -->
         <div class="grid grid-cols-2 gap-2">
-          <button id="btnDomicilio" onclick="setDelivery('domicilio')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700">🛵 Envío a domicilio</button>
-          <button id="btnRecoger" onclick="setDelivery('recoger')" class="py-2.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600">🏪 Recoger en local</button>
+          <button id="btnDomicilio" onclick="setDelivery('domicilio')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-500/15 text-orange-300 transition">🛵 Envío a domicilio</button>
+          <button id="btnRecoger" onclick="setDelivery('recoger')" class="py-2.5 rounded-xl text-xs font-bold border border-white/10 text-zinc-400 transition">🏪 Recoger en local</button>
         </div>
-        <input id="coAddress" type="text" placeholder="Calle, número, colonia y referencias" onchange="saveProfileLocal()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm select-text" />
+        <input id="coAddress" type="text" placeholder="Calle, número, colonia y referencias" onchange="saveProfileLocal()" class="w-full ember-input rounded-xl px-3 py-2.5 text-sm select-text" />
       </div>
 
       <!-- Resumen financiero -->
-      <div class="bg-white border border-slate-200 p-4 rounded-2xl space-y-3">
+      <div class="ember-card p-4 rounded-2xl space-y-3">
         <div id="cartSummary" class="space-y-1.5 text-sm"></div>
-        <button id="btnSubmitOrder" onclick="submitOrder()" class="w-full bg-emerald-600 text-white font-extrabold py-3.5 rounded-xl shadow-md active:scale-[0.98] transition">
+        <button id="btnSubmitOrder" onclick="submitOrder()" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition">
           Confirmar pedido y enviar por WhatsApp
         </button>
       </div>
@@ -140,24 +243,22 @@
   <!-- ========================================================= -->
   <div id="view-orders" class="view-section max-w-2xl mx-auto px-4 pt-4 space-y-4">
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-black">📦 Mis Órdenes</h2>
-      <button onclick="loadCustomerOrders(true)" class="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95">↻ Actualizar</button>
+      <h2 class="text-xl font-black text-white">📦 Mis Órdenes</h2>
+      <button onclick="loadCustomerOrders(true)" class="ember-card px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-200 active:scale-95 transition">↻ Actualizar</button>
     </div>
 
-    <!-- Vincular teléfono si no hay uno guardado -->
-    <div id="ordersPhoneGate" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
-      <p class="text-xs text-slate-600 font-semibold">Ingresa tu WhatsApp (10 dígitos) para rastrear tus pedidos pendientes y ver tu historial:</p>
+    <div id="ordersPhoneGate" class="ember-card rounded-2xl p-4 space-y-2.5">
+      <p class="text-xs text-zinc-300 font-semibold">Ingresa tu WhatsApp (10 dígitos) para rastrear tus pedidos pendientes y ver tu historial:</p>
       <div class="flex gap-2">
-        <input id="ordersPhoneInput" type="tel" maxlength="10" placeholder="5512345678" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
-        <button onclick="lookupFromOrders()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold">Buscar</button>
+        <input id="ordersPhoneInput" type="tel" maxlength="10" placeholder="5512345678" class="flex-1 ember-input rounded-xl px-3 py-2 text-sm select-text" />
+        <button onclick="lookupFromOrders()" class="bg-orange-600 text-white px-4 rounded-xl text-xs font-extrabold active:scale-95">Buscar</button>
       </div>
     </div>
 
-    <!-- Sub-pestañas Pendientes / Historial -->
     <div id="ordersSubTabsWrap" class="hidden space-y-3">
-      <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-xl">
-        <button id="subTabPending" onclick="setOrdersSubTab('pending')" class="py-2 rounded-lg text-xs font-extrabold bg-white shadow-sm text-slate-900">⏳ Pendientes (<span id="pendingCountBadge">0</span>)</button>
-        <button id="subTabHistory" onclick="setOrdersSubTab('history')" class="py-2 rounded-lg text-xs font-bold text-slate-600">✅ Historial (<span id="historyCountBadge">0</span>)</button>
+      <div class="grid grid-cols-2 gap-1.5 bg-white/5 border border-white/10 p-1 rounded-2xl">
+        <button id="subTabPending" onclick="setOrdersSubTab('pending')" class="py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white shadow transition">⏳ Pendientes (<span id="pendingCountBadge">0</span>)</button>
+        <button id="subTabHistory" onclick="setOrdersSubTab('history')" class="py-2 rounded-xl text-xs font-bold text-zinc-400 transition">✅ Historial (<span id="historyCountBadge">0</span>)</button>
       </div>
       <div id="customerOrdersList" class="space-y-3"></div>
     </div>
@@ -167,88 +268,88 @@
   <!-- VISTA 4: MI PERFIL Y CLUB DE PUNTOS                       -->
   <!-- ========================================================= -->
   <div id="view-profile" class="view-section max-w-2xl mx-auto px-4 pt-4 space-y-4">
-    <h2 class="text-xl font-black">⭐ Mi Club de Puntos</h2>
+    <h2 class="text-xl font-black text-white">⭐ Mi Club de Puntos</h2>
 
     <!-- Tarjeta de Puntos -->
-    <div class="bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 text-white rounded-3xl p-5 shadow-lg space-y-3">
-      <div class="flex justify-between items-center">
+    <div class="bg-gradient-to-br from-orange-600 via-red-600 to-amber-500 text-white rounded-3xl p-5 shadow-xl shadow-orange-600/20 space-y-3 relative overflow-hidden">
+      <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
+      <div class="flex justify-between items-center relative">
         <div>
           <p class="text-[11px] uppercase tracking-wider opacity-85 font-bold">Tarjeta de Recompensas</p>
           <p id="profCardName" class="text-lg font-black">Invitado</p>
         </div>
-        <span id="profCardCompras" class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">0 compras</span>
+        <span id="profCardCompras" class="bg-black/25 backdrop-blur px-3 py-1 rounded-full text-xs font-extrabold">0 compras</span>
       </div>
 
-      <div class="flex items-baseline gap-2">
+      <div class="flex items-baseline gap-2 relative">
         <span id="profCardPoints" class="text-4xl font-black">0</span>
         <span class="text-sm font-bold opacity-90">puntos disponibles</span>
       </div>
-      <p id="profCardEquiv" class="text-xs opacity-95">Equivalen a $0 MXN en descuentos o pedidos gratis.</p>
+      <p id="profCardEquiv" class="text-xs opacity-95 relative">Equivalen a $0 MXN en descuentos o pedidos gratis.</p>
 
-      <!-- Barra de progreso para bono -->
-      <div class="bg-black/20 rounded-2xl p-3 space-y-1.5">
+      <div class="bg-black/25 backdrop-blur rounded-2xl p-3 space-y-1.5 relative">
         <div class="flex justify-between text-[11px] font-bold">
           <span>Progreso hacia tu bono</span>
           <span id="profBonoProgressText">0 / 5 compras</span>
         </div>
-        <div class="w-full h-2.5 bg-white/25 rounded-full overflow-hidden">
-          <div id="profBonoBar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+          <div id="profBonoBar" class="h-full bg-gradient-to-r from-amber-300 to-white rounded-full transition-all duration-700" style="width: 0%"></div>
         </div>
         <p id="profBonoHint" class="text-[11px] opacity-90"></p>
       </div>
     </div>
 
     <!-- Guardar / Consultar Cuenta -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-      <h3 class="font-extrabold text-sm">👤 Mis Datos Guardados</h3>
-      <p class="text-xs text-slate-500">Guarda tu número y dirección para pedir en 2 toques y sincronizar tus puntos en cualquier momento.</p>
+    <div class="ember-card rounded-2xl p-4 space-y-3">
+      <h3 class="font-extrabold text-sm text-white">👤 Mis Datos Guardados</h3>
+      <p class="text-xs text-zinc-400">Guarda tu número y dirección para pedir en 2 toques y sincronizar tus puntos.</p>
       <div class="space-y-2.5">
         <div>
-          <label class="text-[11px] font-bold text-slate-500">WhatsApp (10 dígitos)</label>
-          <div class="flex gap-2 mt-0.5">
-            <input id="profPhone" type="tel" maxlength="10" placeholder="5512345678" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
-            <button onclick="lookupFromProfile()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold">Sincronizar</button>
+          <label class="text-[11px] font-bold text-zinc-400">WhatsApp (10 dígitos)</label>
+          <div class="flex gap-2 mt-1">
+            <input id="profPhone" type="tel" maxlength="10" placeholder="5512345678" class="flex-1 ember-input rounded-xl px-3 py-2 text-sm select-text" />
+            <button onclick="lookupFromProfile()" class="bg-white/10 hover:bg-white/15 border border-white/10 text-white px-4 rounded-xl text-xs font-bold active:scale-95">Sincronizar</button>
           </div>
         </div>
         <div>
-          <label class="text-[11px] font-bold text-slate-500">Tu nombre</label>
-          <input id="profName" type="text" placeholder="Ej. Carlos López" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-0.5 select-text" />
+          <label class="text-[11px] font-bold text-zinc-400">Tu nombre</label>
+          <input id="profName" type="text" placeholder="Ej. Carlos López" class="w-full ember-input rounded-xl px-3 py-2 text-sm mt-1 select-text" />
         </div>
         <div>
-          <label class="text-[11px] font-bold text-slate-500">Dirección predeterminada</label>
-          <input id="profAddress" type="text" placeholder="Calle, número, colonia y referencias" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-0.5 select-text" />
+          <label class="text-[11px] font-bold text-zinc-400">Dirección predeterminada</label>
+          <input id="profAddress" type="text" placeholder="Calle, número, colonia y referencias" class="w-full ember-input rounded-xl px-3 py-2 text-sm mt-1 select-text" />
         </div>
-        <button onclick="saveFullProfile()" class="w-full bg-orange-600 text-white py-2.5 rounded-xl text-xs font-extrabold active:scale-95 transition">Guardar mis datos</button>
+        <button onclick="saveFullProfile()" class="w-full bg-gradient-to-r from-orange-600 to-amber-500 text-white py-2.5 rounded-xl text-xs font-extrabold shadow-lg shadow-orange-600/20 active:scale-95 transition">Guardar mis datos</button>
       </div>
     </div>
 
     <!-- Reglas del programa -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5 text-xs text-slate-600">
-      <h3 class="font-extrabold text-sm text-slate-900">💡 ¿Cómo funcionan los puntos?</h3>
+    <div class="ember-card rounded-2xl p-4 space-y-1.5 text-xs text-zinc-400">
+      <h3 class="font-extrabold text-sm text-white">💡 ¿Cómo funcionan los puntos?</h3>
       <p id="profRulesText">Gana puntos automáticamente en cada pedido y úsalos en el carrito para bajar tu cuenta o pagar gratis.</p>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- BARRA DE NAVEGACIÓN INFERIOR (APP NATIVA)                 -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR (DARK GLASS)                 -->
   <!-- ========================================================= -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom">
-    <div class="max-w-lg mx-auto grid grid-cols-4 pt-1.5 pb-1">
-      <button onclick="switchClientTab('menu')" class="nav-btn flex flex-col items-center gap-0.5 text-orange-600" data-tab="menu">
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass-surface border-t border-white/10 safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-4 pt-2 pb-1">
+      <button onclick="switchClientTab('menu')" class="nav-btn flex flex-col items-center gap-0.5 text-orange-400 active:scale-90 transition" data-tab="menu">
         <span class="text-xl leading-none">🍔</span>
         <span class="text-[10px] font-extrabold">Menú</span>
       </button>
-      <button onclick="switchClientTab('cart')" class="nav-btn relative flex flex-col items-center gap-0.5 text-slate-400" data-tab="cart">
+      <button onclick="switchClientTab('cart')" class="nav-btn relative flex flex-col items-center gap-0.5 text-zinc-500 active:scale-90 transition" data-tab="cart">
         <span class="text-xl leading-none">🛒</span>
-        <span id="navCartBadge" class="hidden absolute top-0 right-1/4 bg-orange-600 text-white text-[9px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+        <span id="navCartBadge" class="hidden absolute -top-0.5 right-1/4 bg-orange-500 text-white text-[9px] font-black min-w-[17px] h-4 px-1 rounded-full flex items-center justify-center shadow-md shadow-orange-600/40">0</span>
         <span class="text-[10px] font-bold">Carrito</span>
       </button>
-      <button onclick="switchClientTab('orders')" class="nav-btn relative flex flex-col items-center gap-0.5 text-slate-400" data-tab="orders">
+      <button onclick="switchClientTab('orders')" class="nav-btn relative flex flex-col items-center gap-0.5 text-zinc-500 active:scale-90 transition" data-tab="orders">
         <span class="text-xl leading-none">📦</span>
-        <span id="navOrdersBadge" class="hidden absolute top-0 right-1/4 bg-emerald-600 text-white text-[9px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+        <span id="navOrdersBadge" class="hidden absolute -top-0.5 right-1/4 bg-emerald-500 text-white text-[9px] font-black min-w-[17px] h-4 px-1 rounded-full flex items-center justify-center shadow-md shadow-emerald-600/40">0</span>
         <span class="text-[10px] font-bold">Mis Órdenes</span>
       </button>
-      <button onclick="switchClientTab('profile')" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400" data-tab="profile">
+      <button onclick="switchClientTab('profile')" class="nav-btn flex flex-col items-center gap-0.5 text-zinc-500 active:scale-90 transition" data-tab="profile">
         <span class="text-xl leading-none">⭐</span>
         <span class="text-[10px] font-bold">Puntos</span>
       </button>
@@ -256,44 +357,45 @@
   </nav>
 
   <!-- MODAL PERSONALIZACIÓN PRODUCTO -->
-  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="relative h-44 bg-slate-200 shrink-0">
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center modal-backdrop">
+    <div class="bg-[#141821] border border-white/10 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden modal-sheet shadow-2xl">
+      <div class="relative h-48 bg-zinc-900 shrink-0">
         <img id="pmImg" src="" class="w-full h-full object-cover" />
-        <button onclick="closeModal('productModal')" class="absolute top-3 right-3 bg-white/90 w-9 h-9 rounded-full font-bold shadow">✕</button>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#141821] via-transparent to-black/30"></div>
+        <button onclick="closeModal('productModal')" class="absolute top-3 right-3 bg-black/60 backdrop-blur text-white border border-white/15 w-9 h-9 rounded-full font-bold active:scale-90 transition">✕</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-4 flex-1">
         <div>
           <div class="flex justify-between items-start gap-2">
-            <h2 id="pmName" class="text-lg font-extrabold"></h2>
-            <span id="pmPrice" class="font-extrabold text-orange-600 text-lg"></span>
+            <h2 id="pmName" class="text-lg font-black text-white"></h2>
+            <span id="pmPrice" class="font-black text-orange-400 text-lg"></span>
           </div>
-          <p id="pmDesc" class="text-xs text-slate-500 mt-1"></p>
+          <p id="pmDesc" class="text-xs text-zinc-400 mt-1"></p>
         </div>
         <div id="pmSalsasWrap" class="hidden">
-          <p class="text-xs font-bold uppercase text-slate-500 mb-1.5">Elige tu salsa</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Elige tu salsa</p>
           <div id="pmSalsas" class="flex flex-wrap gap-2"></div>
         </div>
         <div id="pmIngWrap" class="hidden">
-          <p class="text-xs font-bold uppercase text-slate-500 mb-1.5">Quitar ingredientes (toca para quitar)</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Quitar ingredientes (toca para quitar)</p>
           <div id="pmIngs" class="flex flex-wrap gap-2"></div>
         </div>
         <div id="pmExtrasWrap" class="hidden">
-          <p class="text-xs font-bold uppercase text-slate-500 mb-1.5">Agregar extras</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Agregar extras</p>
           <div id="pmExtras" class="space-y-2"></div>
         </div>
         <div>
-          <p class="text-xs font-bold uppercase text-slate-500 mb-1">Notas para cocina</p>
-          <input id="pmNotes" type="text" placeholder="Ej. Bien doradas, salsa aparte..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Notas para cocina</p>
+          <input id="pmNotes" type="text" placeholder="Ej. Bien doradas, salsa aparte..." class="w-full ember-input rounded-xl px-3 py-2 text-sm select-text" />
         </div>
       </div>
-      <div class="p-4 border-t border-slate-100 bg-white flex items-center gap-3">
-        <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden shrink-0">
-          <button onclick="changePmQty(-1)" class="px-3 py-2.5 font-black text-base bg-slate-50 active:bg-slate-200">−</button>
-          <span id="pmQtyLabel" class="px-3 font-extrabold text-sm">1</span>
-          <button onclick="changePmQty(1)" class="px-3 py-2.5 font-black text-base bg-slate-50 active:bg-slate-200">+</button>
+      <div class="p-4 border-t border-white/10 bg-[#10131b] flex items-center gap-3">
+        <div class="flex items-center border border-white/15 bg-white/5 rounded-xl overflow-hidden shrink-0">
+          <button onclick="changePmQty(-1)" class="px-3.5 py-2.5 font-black text-base text-white active:bg-white/10">−</button>
+          <span id="pmQtyLabel" class="px-3 font-extrabold text-sm text-white">1</span>
+          <button onclick="changePmQty(1)" class="px-3.5 py-2.5 font-black text-base text-white active:bg-white/10">+</button>
         </div>
-        <button onclick="addToCart()" class="flex-1 bg-orange-600 text-white font-bold py-3 rounded-xl active:scale-95 transition text-sm">
+        <button onclick="addToCart()" class="flex-1 bg-gradient-to-r from-orange-600 to-amber-500 text-white font-extrabold py-3 rounded-xl shadow-lg shadow-orange-600/25 active:scale-95 transition text-sm">
           Agregar · <span id="pmBtnTotal">$0</span>
         </button>
       </div>
@@ -301,46 +403,44 @@
   </div>
 
   <!-- MODAL PIN PROPIETARIO -->
-  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 text-center">
-      <h2 class="font-extrabold text-lg">🔐 Menú de Propietario</h2>
-      <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN (default 1234)" class="w-full text-center tracking-widest text-xl border border-slate-300 rounded-xl py-2.5 select-text" />
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-[#151923] border border-white/10 w-full max-w-xs rounded-3xl p-5 space-y-4 text-center modal-sheet shadow-2xl">
+      <h2 class="font-black text-lg text-white">🔐 Menú de Propietario</h2>
+      <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN (default 1234)" class="w-full text-center tracking-widest text-xl ember-input rounded-xl py-2.5 select-text" />
       <div class="flex gap-2">
-        <button onclick="closeModal('pinModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-sm font-bold">Cancelar</button>
-        <button onclick="loginAdmin()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">Entrar</button>
+        <button onclick="closeModal('pinModal')" class="flex-1 py-2.5 rounded-xl bg-white/10 text-zinc-300 text-sm font-bold">Cancelar</button>
+        <button onclick="loginAdmin()" class="flex-1 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-extrabold active:scale-95">Entrar</button>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PANEL DE PROPIETARIO OCULTO (COMPLETO)                    -->
+  <!-- PANEL DE PROPIETARIO OCULTO (DARK MODE COMPLETO)          -->
   <!-- ========================================================= -->
-  <div id="adminPanel" class="hidden fixed inset-0 z-50 bg-slate-100 flex flex-col">
-    <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center shrink-0">
-      <span class="font-extrabold text-sm">⚙️ Panel de Propietario</span>
+  <div id="adminPanel" class="hidden fixed inset-0 z-50 bg-[#0b0d12] flex flex-col modal-backdrop">
+    <div class="bg-[#121620] border-b border-white/10 text-white px-4 py-3 flex justify-between items-center shrink-0">
+      <span class="font-black text-sm flex items-center gap-2">⚙️ Panel de Propietario</span>
       <div class="flex gap-2">
-        <button onclick="refreshAdminCurrentTab()" class="bg-white/15 px-3 py-1 rounded-lg text-xs font-bold">↻ Actualizar</button>
-        <button onclick="closeModal('adminPanel')" class="bg-red-500 px-3 py-1 rounded-lg text-xs font-bold">Salir</button>
+        <button onclick="refreshAdminCurrentTab()" class="bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-lg text-xs font-bold active:scale-95">↻ Actualizar</button>
+        <button onclick="closeModal('adminPanel')" class="bg-red-500/90 px-3 py-1.5 rounded-lg text-xs font-bold active:scale-95">Salir</button>
       </div>
     </div>
-    <div class="bg-white border-b px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
-      <button onclick="switchAdminTab('dash')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shrink-0" data-tab="dash">📊 Ganancias</button>
-      <button onclick="switchAdminTab('orders')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="orders">🧾 Pedidos</button>
-      <button onclick="switchAdminTab('calc')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="calc">🧮 Costos y Recetas</button>
-      <button onclick="switchAdminTab('promos')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="promos">🎁 Promos y Cupones</button>
-      <button onclick="switchAdminTab('clients')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="clients">⭐ Clientes</button>
-      <button onclick="switchAdminTab('menu')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="menu">🍔 Menú y Config</button>
+    <div class="bg-[#10131b] border-b border-white/10 px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
+      <button onclick="switchAdminTab('dash')" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-600 text-white shrink-0 transition" data-tab="dash">📊 Ganancias</button>
+      <button onclick="switchAdminTab('orders')" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-zinc-400 shrink-0 transition" data-tab="orders">🧾 Pedidos</button>
+      <button onclick="switchAdminTab('calc')" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-zinc-400 shrink-0 transition" data-tab="calc">🧮 Costos y Recetas</button>
+      <button onclick="switchAdminTab('promos')" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-zinc-400 shrink-0 transition" data-tab="promos">🎁 Promos y Cupones</button>
+      <button onclick="switchAdminTab('clients')" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-zinc-400 shrink-0 transition" data-tab="clients">⭐ Clientes</button>
+      <button onclick="switchAdminTab('menu')" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-zinc-400 shrink-0 transition" data-tab="menu">🍔 Menú y Config</button>
     </div>
     <div id="adminContent" class="p-4 overflow-y-auto flex-1 space-y-4 max-w-4xl w-full mx-auto"></div>
   </div>
 
   <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-orange-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-xl shadow-orange-600/30 border border-orange-400/40 toast-anim"></div>
 
   <script>
-    // ========================================================
-    // PEGA AQUÍ TU URL DE IMPLEMENTACIÓN DE APPS SCRIPT (/exec)
-    // ========================================================
+    // URL conectada a tu backend de Apps Script
     const API_URL = "https://script.google.com/macros/s/AKfycbwQbRxhtRczTFN8gjwVC12S6coAkehFDNohlVDhCJPvVYh52NlLKPSyYSkFoVDwV3E/exec";
 
     let state = {
@@ -380,12 +480,14 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
+      t.classList.remove('toast-anim');
+      void t.offsetWidth;
+      t.classList.add('toast-anim');
       clearTimeout(t._timer);
       t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
     async function apiGet(params) {
-      if (API_URL.includes("PEGA_AQUI")) throw new Error("Falta pegar tu URL de Google Apps Script en index.html");
       const q = new URLSearchParams({ ...params, _: Date.now() }).toString();
       const res = await fetch(`${API_URL}?${q}`, { cache: 'no-store' });
       return res.json();
@@ -415,14 +517,14 @@
         renderCategories();
         renderMenu();
         updateProfileRules();
-        updateCartBadges();
+        updateCartBadges(false);
 
         const savedTel = localStorage.getItem('brasa_tel');
         if (savedTel && savedTel.length === 10) {
           await loadCustomerOrders(false);
         }
       } catch (err) {
-        document.getElementById('menuGrid').innerHTML = `<div class="col-span-full bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-sm">${err.message}</div>`;
+        document.getElementById('menuGrid').innerHTML = `<div class="col-span-full bg-red-500/10 border border-red-500/30 text-red-300 p-4 rounded-2xl text-sm">Error al conectar con la base de datos: ${err.message}</div>`;
       }
     }
 
@@ -439,9 +541,9 @@
       ['coAddress', 'profAddress'].forEach(id => { const el = document.getElementById(id); if (el) el.value = addr; });
     }
 
-    function saveCartLocal() {
+    function saveCartLocal(animate = true) {
       localStorage.setItem('brasa_cart', JSON.stringify(state.cart));
-      updateCartBadges();
+      updateCartBadges(animate);
     }
 
     function saveProfileLocal() {
@@ -460,11 +562,12 @@
     function switchClientTab(tab) {
       state.clientTab = tab;
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-      document.getElementById('view-' + tab).classList.add('active');
+      const target = document.getElementById('view-' + tab);
+      target.classList.add('active');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = `nav-btn relative flex flex-col items-center gap-0.5 ${active ? 'text-orange-600 font-extrabold' : 'text-slate-400 font-bold'}`;
+        btn.className = `nav-btn relative flex flex-col items-center gap-0.5 active:scale-90 transition ${active ? 'text-orange-400 font-extrabold' : 'text-zinc-500 font-bold'}`;
       });
 
       if (tab === 'cart') renderCartView();
@@ -473,12 +576,17 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function updateCartBadges() {
+    function updateCartBadges(animate = true) {
       const totalQty = state.cart.reduce((a, b) => a + (b.qty || 1), 0);
       const badge = document.getElementById('navCartBadge');
       if (totalQty > 0) {
         badge.textContent = totalQty;
         badge.classList.remove('hidden');
+        if (animate) {
+          badge.classList.remove('badge-pop');
+          void badge.offsetWidth;
+          badge.classList.add('badge-pop');
+        }
       } else {
         badge.classList.add('hidden');
       }
@@ -492,10 +600,10 @@
       const list = document.getElementById('promoBannerList');
       if (!state.promos.length) return wrap.classList.add('hidden');
       wrap.classList.remove('hidden');
-      list.innerHTML = state.promos.map(p => `
-        <div class="shrink-0 bg-gradient-to-r from-orange-600 to-amber-500 text-white rounded-2xl px-4 py-2.5 min-w-[235px] shadow-sm">
-          <p class="font-extrabold text-xs">🔥 ${p.titulo}</p>
-          <p class="text-[11px] opacity-90">${p.descripcion}</p>
+      list.innerHTML = state.promos.map((p, i) => `
+        <div style="animation-delay:${i * 70}ms" class="card-anim shrink-0 bg-gradient-to-r from-orange-600 via-red-600 to-amber-500 text-white rounded-2xl px-4 py-3 min-w-[245px] shadow-lg shadow-orange-600/20 border border-white/15">
+          <p class="font-black text-xs tracking-tight">🔥 ${p.titulo}</p>
+          <p class="text-[11px] opacity-90 mt-0.5">${p.descripcion}</p>
         </div>
       `).join('');
     }
@@ -504,7 +612,7 @@
       const cats = ['Todas', ...new Set(state.menu.map(m => m.categoria))];
       document.getElementById('categoryTabs').innerHTML = cats.map(c => `
         <button onclick="state.category='${c}';renderCategories();renderMenu()"
-          class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${state.category===c ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}">
+          class="shrink-0 px-4 py-1.5 rounded-full text-xs font-extrabold transition active:scale-95 ${state.category===c ? 'bg-orange-600 text-white shadow-md shadow-orange-600/30' : 'bg-white/5 border border-white/10 text-zinc-400 hover:text-zinc-200'}">
           ${c}
         </button>
       `).join('');
@@ -516,25 +624,28 @@
         (state.category === 'Todas' || m.categoria === state.category) &&
         (m.nombre.toLowerCase().includes(q) || m.descripcion.toLowerCase().includes(q))
       );
-      document.getElementById('menuGrid').innerHTML = items.length ? items.map(m => `
-        <div onclick="${m.disponible ? `openProduct('${m.id}')` : ''}"
-          class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex sm:flex-col shadow-sm ${m.disponible ? 'active:scale-[0.98] cursor-pointer' : 'opacity-50'} transition">
-          <img src="${m.imagen || 'https://via.placeholder.com/300x200?text=Sin+foto'}" class="w-28 h-28 sm:w-full sm:h-40 object-cover shrink-0 bg-slate-100" />
-          <div class="p-3 flex-1 flex flex-col justify-between">
+      document.getElementById('menuGrid').innerHTML = items.length ? items.map((m, i) => `
+        <div style="animation-delay:${Math.min(i * 55, 350)}ms" onclick="${m.disponible ? `openProduct('${m.id}')` : ''}"
+          class="card-anim ember-card rounded-2xl overflow-hidden flex sm:flex-col shadow-lg shadow-black/25 ${m.disponible ? 'hover:border-orange-500/40 active:scale-[0.97] cursor-pointer' : 'opacity-45 grayscale'} transition duration-200">
+          <div class="relative w-28 h-28 sm:w-full sm:h-44 shrink-0 bg-zinc-900 overflow-hidden">
+            <img src="${m.imagen || 'https://via.placeholder.com/300x200?text=Sin+foto'}" class="w-full h-full object-cover transition duration-500 hover:scale-105" />
+            <div class="hidden sm:block absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#151922] to-transparent"></div>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
             <div>
-              <span class="text-[10px] font-bold uppercase text-orange-600">${m.categoria}</span>
-              <h3 class="font-extrabold text-sm leading-snug">${m.nombre}</h3>
-              <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">${m.descripcion}</p>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">${m.categoria}</span>
+              <h3 class="font-black text-sm leading-snug text-white mt-0.5">${m.nombre}</h3>
+              <p class="text-xs text-zinc-400 line-clamp-2 mt-1">${m.descripcion}</p>
             </div>
-            <div class="flex justify-between items-center mt-2">
-              <span class="font-extrabold text-base">$${m.precio}</span>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${m.disponible ? 'bg-orange-100 text-orange-700' : 'bg-slate-200 text-slate-500'}">
+            <div class="flex justify-between items-center mt-3">
+              <span class="font-black text-base text-white">$${m.precio}</span>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-xl ${m.disponible ? 'bg-orange-500/15 text-orange-300 border border-orange-500/30' : 'bg-white/5 text-zinc-500'}">
                 ${m.disponible ? '+ Agregar' : 'Agotado'}
               </span>
             </div>
           </div>
         </div>
-      `).join('') : '<div class="col-span-full text-center py-10 text-slate-400 text-sm">No se encontraron platillos.</div>';
+      `).join('') : '<div class="col-span-full text-center py-12 text-zinc-500 text-sm">No se encontraron platillos.</div>';
     }
 
     function openProduct(id) {
@@ -562,9 +673,9 @@
       if (p.extras.length) {
         eWrap.classList.remove('hidden');
         document.getElementById('pmExtras').innerHTML = p.extras.map((ex, idx) => `
-          <label class="flex items-center justify-between border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            <span class="font-semibold">${ex.nombre} (+$${ex.precio})</span>
-            <input type="checkbox" onchange="toggleExtra(${idx}, this.checked)" class="w-4 h-4 accent-orange-600" />
+          <label class="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs cursor-pointer">
+            <span class="font-semibold text-zinc-200">${ex.nombre} <span class="text-orange-400 font-bold">(+$${ex.precio})</span></span>
+            <input type="checkbox" onchange="toggleExtra(${idx}, this.checked)" class="w-4 h-4 accent-orange-500" />
           </label>
         `).join('');
       } else eWrap.classList.add('hidden');
@@ -582,7 +693,7 @@
     function renderSalsas() {
       document.getElementById('pmSalsas').innerHTML = state.selectedProduct.salsas.map(s => `
         <button onclick="state.selectedSalsa='${s}';renderSalsas()"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold border ${state.selectedSalsa===s ? 'bg-orange-600 text-white border-orange-600' : 'border-slate-200'}">${s}</button>
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${state.selectedSalsa===s ? 'bg-orange-600 text-white border-orange-500 shadow shadow-orange-600/30' : 'bg-white/5 border-white/10 text-zinc-300'}">${s}</button>
       `).join('');
     }
 
@@ -590,7 +701,7 @@
       document.getElementById('pmIngs').innerHTML = state.selectedProduct.ingredientes_base.map(ing => {
         const rem = state.removedIngs.includes(ing);
         return `<button onclick="toggleIng('${ing}')"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold border ${rem ? 'bg-red-100 text-red-700 border-red-300 line-through' : 'bg-slate-50 border-slate-200'}">${rem ? 'Sin ' : ''}${ing}</button>`;
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${rem ? 'bg-red-500/20 text-red-300 border-red-500/40 line-through' : 'bg-white/5 border-white/10 text-zinc-300'}">${rem ? 'Sin ' : ''}${ing}</button>`;
       }).join('');
     }
 
@@ -623,8 +734,8 @@
         notas: document.getElementById('pmNotes').value.trim()
       });
       closeModal('productModal');
-      saveCartLocal();
-      showToast(`Agregado: ${state.pmQty}x ${p.nombre}`);
+      saveCartLocal(true);
+      showToast(`🔥 Agregado: ${state.pmQty}x ${p.nombre}`);
     }
 
     // ========================================================
@@ -638,22 +749,22 @@
       if (empty) return;
 
       document.getElementById('cartItemsList').innerHTML = state.cart.map((it, i) => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex justify-between items-start gap-2 text-xs shadow-sm">
+        <div style="animation-delay:${i * 45}ms" class="card-anim ember-card rounded-2xl p-3.5 flex justify-between items-start gap-2 text-xs">
           <div class="space-y-0.5">
-            <p class="font-extrabold text-sm">${it.nombre}</p>
-            ${it.salsa ? `<p class="text-slate-500">Salsa: ${it.salsa}</p>` : ''}
-            ${it.sin && it.sin.length ? `<p class="text-red-500">Sin: ${it.sin.join(', ')}</p>` : ''}
-            ${it.extras && it.extras.length ? `<p class="text-emerald-600">+ ${it.extras.join(', ')}</p>` : ''}
-            ${it.notas ? `<p class="italic text-slate-400">"${it.notas}"</p>` : ''}
-            <p class="font-extrabold text-orange-600 pt-1">$${it.precioUnit * (it.qty || 1)} <span class="text-[10px] text-slate-400 font-normal">($${it.precioUnit} c/u)</span></p>
+            <p class="font-extrabold text-sm text-white">${it.nombre}</p>
+            ${it.salsa ? `<p class="text-zinc-400">Salsa: <span class="text-orange-300">${it.salsa}</span></p>` : ''}
+            ${it.sin && it.sin.length ? `<p class="text-red-400">Sin: ${it.sin.join(', ')}</p>` : ''}
+            ${it.extras && it.extras.length ? `<p class="text-emerald-400">+ ${it.extras.join(', ')}</p>` : ''}
+            ${it.notas ? `<p class="italic text-zinc-500">"${it.notas}"</p>` : ''}
+            <p class="font-black text-orange-400 pt-1 text-sm">$${it.precioUnit * (it.qty || 1)} <span class="text-[10px] text-zinc-500 font-normal">($${it.precioUnit} c/u)</span></p>
           </div>
           <div class="flex flex-col items-end gap-2 shrink-0">
-            <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden">
-              <button onclick="updateCartItemQty(${i}, -1)" class="px-2.5 py-1 bg-slate-50 font-black">−</button>
-              <span class="px-2.5 font-extrabold">${it.qty || 1}</span>
-              <button onclick="updateCartItemQty(${i}, 1)" class="px-2.5 py-1 bg-slate-50 font-black">+</button>
+            <div class="flex items-center border border-white/15 bg-white/5 rounded-xl overflow-hidden">
+              <button onclick="updateCartItemQty(${i}, -1)" class="px-2.5 py-1 font-black text-white active:bg-white/10">−</button>
+              <span class="px-2.5 font-extrabold text-white">${it.qty || 1}</span>
+              <button onclick="updateCartItemQty(${i}, 1)" class="px-2.5 py-1 font-black text-white active:bg-white/10">+</button>
             </div>
-            <button onclick="state.cart.splice(${i},1);saveCartLocal();renderCartView()" class="text-red-500 text-[11px] font-bold">Eliminar</button>
+            <button onclick="state.cart.splice(${i},1);saveCartLocal(true);renderCartView()" class="text-red-400 text-[11px] font-bold">Eliminar</button>
           </div>
         </div>
       `).join('');
@@ -666,7 +777,7 @@
       const next = (state.cart[i].qty || 1) + delta;
       if (next <= 0) state.cart.splice(i, 1);
       else state.cart[i].qty = next;
-      saveCartLocal();
+      saveCartLocal(true);
       renderCartView();
     }
 
@@ -674,7 +785,7 @@
       if (!confirm('¿Vaciar todo el carrito?')) return;
       state.cart = [];
       state.appliedCoupon = null;
-      saveCartLocal();
+      saveCartLocal(false);
       renderCartView();
     }
 
@@ -682,11 +793,11 @@
       state.deliveryType = type;
       document.getElementById('coAddress').classList.toggle('hidden', type === 'recoger');
       document.getElementById('btnDomicilio').className = type === 'domicilio'
-        ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700'
-        : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600';
+        ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-500/15 text-orange-300 transition'
+        : 'py-2.5 rounded-xl text-xs font-bold border border-white/10 text-zinc-400 transition';
       document.getElementById('btnRecoger').className = type === 'recoger'
-        ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700'
-        : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600';
+        ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-500/15 text-orange-300 transition'
+        : 'py-2.5 rounded-xl text-xs font-bold border border-white/10 text-zinc-400 transition';
       renderCartSummary();
     }
 
@@ -697,11 +808,11 @@
       const msg = document.getElementById('couponMsg');
       if (res.ok) {
         state.appliedCoupon = res.coupon;
-        msg.className = 'text-xs font-semibold text-emerald-600';
+        msg.className = 'text-xs font-semibold text-emerald-400';
         msg.textContent = `Cupón ${res.coupon.codigo} aplicado (-$${res.coupon.descuento})`;
       } else {
         state.appliedCoupon = null;
-        msg.className = 'text-xs font-semibold text-red-600';
+        msg.className = 'text-xs font-semibold text-red-400';
         msg.textContent = res.error;
       }
       renderCartSummary();
@@ -739,12 +850,12 @@
     function renderCartSummary() {
       const t = calcTotals();
       document.getElementById('cartSummary').innerHTML = `
-        <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>$${t.subtotal}</span></div>
-        ${t.descPromo ? `<div class="flex justify-between text-emerald-600 font-semibold"><span>Promoción activa</span><span>-$${t.descPromo}</span></div>` : ''}
-        ${t.descCupon ? `<div class="flex justify-between text-emerald-600 font-semibold"><span>Cupón (${state.appliedCoupon.codigo})</span><span>-$${t.descCupon}</span></div>` : ''}
-        ${t.descPuntos ? `<div class="flex justify-between text-amber-600 font-semibold"><span>Canje de puntos (${t.puntosUsados} pts)</span><span>-$${t.descPuntos}</span></div>` : ''}
-        <div class="flex justify-between text-slate-600"><span>Envío</span><span>${t.envio ? '$' + t.envio : 'Gratis'}</span></div>
-        <div class="flex justify-between font-black text-base pt-2 border-t"><span>Total a pagar</span><span>$${t.total} MXN</span></div>
+        <div class="flex justify-between text-zinc-400"><span>Subtotal</span><span class="text-zinc-200">$${t.subtotal}</span></div>
+        ${t.descPromo ? `<div class="flex justify-between text-emerald-400 font-semibold"><span>Promoción activa</span><span>-$${t.descPromo}</span></div>` : ''}
+        ${t.descCupon ? `<div class="flex justify-between text-emerald-400 font-semibold"><span>Cupón (${state.appliedCoupon.codigo})</span><span>-$${t.descCupon}</span></div>` : ''}
+        ${t.descPuntos ? `<div class="flex justify-between text-amber-400 font-semibold"><span>Canje de puntos (${t.puntosUsados} pts)</span><span>-$${t.descPuntos}</span></div>` : ''}
+        <div class="flex justify-between text-zinc-400"><span>Envío</span><span class="text-zinc-200">${t.envio ? '$' + t.envio : 'Gratis'}</span></div>
+        <div class="flex justify-between font-black text-base text-white pt-2.5 border-t border-white/10"><span>Total a pagar</span><span class="text-orange-400">$${t.total} MXN</span></div>
       `;
     }
 
@@ -782,7 +893,7 @@
 
         state.cart = [];
         state.appliedCoupon = null;
-        saveCartLocal();
+        saveCartLocal(false);
         await loadCustomerOrders(false);
         switchClientTab('orders');
         setOrdersSubTab('pending');
@@ -875,11 +986,11 @@
     function setOrdersSubTab(tab) {
       state.ordersSubTab = tab;
       document.getElementById('subTabPending').className = tab === 'pending'
-        ? 'py-2 rounded-lg text-xs font-extrabold bg-white shadow-sm text-slate-900'
-        : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white shadow transition'
+        : 'py-2 rounded-xl text-xs font-bold text-zinc-400 transition';
       document.getElementById('subTabHistory').className = tab === 'history'
-        ? 'py-2 rounded-lg text-xs font-extrabold bg-white shadow-sm text-slate-900'
-        : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white shadow transition'
+        : 'py-2 rounded-xl text-xs font-bold text-zinc-400 transition';
       renderCustomerOrders();
     }
 
@@ -895,54 +1006,54 @@
       document.getElementById('customerOrdersList').innerHTML = list.length ? list.map((o, idx) => {
         const stepIdx = steps.indexOf(o.estado);
         const pct = stepIdx >= 0 ? Math.round(((stepIdx + 1) / steps.length) * 100) : 0;
-        const statusColor = o.estado === 'Cancelado' ? 'bg-red-100 text-red-700'
-          : o.estado === 'Finalizado' ? 'bg-emerald-100 text-emerald-700'
-          : 'bg-orange-100 text-orange-800';
+        const statusColor = o.estado === 'Cancelado' ? 'bg-red-500/20 text-red-300 border border-red-500/30'
+          : o.estado === 'Finalizado' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+          : 'bg-orange-500/20 text-orange-300 border border-orange-500/30';
 
         return `
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3 text-xs">
+          <div style="animation-delay:${idx * 55}ms" class="card-anim ember-card rounded-2xl p-4 space-y-3 text-xs">
             <div class="flex justify-between items-start">
               <div>
-                <p class="font-black text-sm">${o.id}</p>
-                <p class="text-[11px] text-slate-400">${o.fecha}</p>
+                <p class="font-black text-sm text-white">${o.id}</p>
+                <p class="text-[11px] text-zinc-500">${o.fecha}</p>
               </div>
               <span class="px-2.5 py-1 rounded-full font-extrabold text-[11px] ${statusColor}">${o.estado}</span>
             </div>
 
             ${o.estado !== 'Cancelado' ? `
-              <div class="space-y-1">
-                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div class="h-full ${o.estado==='Finalizado'?'bg-emerald-500':'bg-orange-500'} transition-all" style="width:${pct}%"></div>
+              <div class="space-y-1.5">
+                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                  <div class="h-full ${o.estado==='Finalizado'?'bg-emerald-500':'bg-gradient-to-r from-orange-500 to-amber-400'} transition-all duration-700" style="width:${pct}%"></div>
                 </div>
-                <div class="flex justify-between text-[10px] text-slate-400 font-semibold">
+                <div class="flex justify-between text-[10px] text-zinc-500 font-semibold">
                   <span>Recibido</span><span>Cocinando</span><span>En camino</span><span>Entregado</span>
                 </div>
               </div>
             ` : ''}
 
-            <div class="bg-slate-50 rounded-xl p-2.5 space-y-1">
+            <div class="bg-black/25 border border-white/5 rounded-xl p-2.5 space-y-1">
               ${(o.items || []).map(it => `
-                <div class="flex justify-between">
-                  <span class="font-semibold">${it.qty || 1}x ${it.nombre} ${it.salsa ? `<span class="text-slate-400">(${it.salsa})</span>` : ''}</span>
+                <div class="flex justify-between text-zinc-200">
+                  <span class="font-semibold">${it.qty || 1}x ${it.nombre} ${it.salsa ? `<span class="text-orange-300">(${it.salsa})</span>` : ''}</span>
                   <span class="font-bold">$${(it.precioUnit || 0) * (it.qty || 1)}</span>
                 </div>
               `).join('')}
             </div>
 
-            <div class="flex justify-between items-center pt-1 border-t border-slate-100">
+            <div class="flex justify-between items-center pt-1.5 border-t border-white/10">
               <div>
-                <p class="font-black text-sm">Total: $${o.total} MXN</p>
-                <p class="text-[11px] text-amber-600 font-bold">⭐ +${o.puntos_ganados} pts ganados</p>
+                <p class="font-black text-sm text-white">Total: $${o.total} MXN</p>
+                <p class="text-[11px] text-amber-400 font-bold">⭐ +${o.puntos_ganados} pts ganados</p>
               </div>
               <div class="flex gap-1.5">
-                ${o.estado === 'Pendiente' ? `<button onclick="cancelMyOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-bold">Cancelar</button>` : ''}
-                <button onclick="reorderItems('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold">🔁 Volver a pedir</button>
+                ${o.estado === 'Pendiente' ? `<button onclick="cancelMyOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-300 border border-red-500/25 font-bold active:scale-95">Cancelar</button>` : ''}
+                <button onclick="reorderItems('${o.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 text-white border border-white/15 font-bold active:scale-95">🔁 Volver a pedir</button>
               </div>
             </div>
           </div>
         `;
       }).join('') : `
-        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400 text-xs">
+        <div class="ember-card rounded-2xl p-8 text-center text-zinc-500 text-xs">
           ${state.ordersSubTab === 'pending' ? 'No tienes órdenes pendientes en este momento.' : 'Aún no tienes órdenes finalizadas.'}
         </div>
       `;
@@ -961,7 +1072,7 @@
       const ord = state.customerOrders.find(o => o.id === orderId);
       if (!ord || !ord.items || !ord.items.length) return;
       ord.items.forEach(it => state.cart.push({ ...it, qty: it.qty || 1 }));
-      saveCartLocal();
+      saveCartLocal(true);
       switchClientTab('cart');
       showToast('Platillos agregados al carrito');
     }
@@ -1005,7 +1116,7 @@
     }
 
     // ========================================================
-    // PANEL DE PROPIETARIO (ADMIN COMPLETO)
+    // PANEL DE PROPIETARIO (DARK MODE COMPLETO)
     // ========================================================
     async function loginAdmin() {
       state.adminPin = document.getElementById('adminPinInput').value.trim();
@@ -1031,8 +1142,8 @@
       state.adminTab = tab;
       document.querySelectorAll('.admin-tab').forEach(b => {
         b.className = b.dataset.tab === tab
-          ? 'admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shrink-0'
-          : 'admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 shrink-0';
+          ? 'admin-tab px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-600 text-white shrink-0 shadow shadow-orange-600/25 transition'
+          : 'admin-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-zinc-400 shrink-0 transition';
       });
       if (tab === 'dash') renderAdminDash();
       if (tab === 'orders') renderAdminOrders();
@@ -1042,7 +1153,7 @@
       if (tab === 'menu') renderAdminMenu();
     }
 
-    // 1. DASHBOARD DE GANANCIAS COMPLETO
+    // 1. DASHBOARD DE GANANCIAS
     function renderAdminDash() {
       const allValid = state.adminData.pedidos.filter(p => p.estado !== 'Cancelado');
       const now = new Date();
@@ -1069,7 +1180,6 @@
       const activos = state.adminData.pedidos.filter(p => !['Finalizado', 'Cancelado'].includes(p.estado)).length;
       const finalizados = state.adminData.pedidos.filter(p => p.estado === 'Finalizado').length;
 
-      // Top platillos vendidos
       const prodCount = {};
       filtered.forEach(p => {
         (p.items || []).forEach(it => {
@@ -1084,38 +1194,38 @@
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
           ${[['today','Hoy'],['week','Últimos 7 días'],['month','Este mes'],['all','Histórico']].map(([k, lbl]) => `
             <button onclick="state.adminDashPeriod='${k}';renderAdminDash()"
-              class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminDashPeriod===k ? 'bg-orange-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${lbl}</button>
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${state.adminDashPeriod===k ? 'bg-orange-600 text-white' : 'bg-white/5 text-zinc-400 border border-white/10'}">${lbl}</button>
           `).join('')}
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Ventas</p><p class="text-2xl font-black">$${ventas}</p></div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Costo Insumos</p><p class="text-2xl font-black text-slate-600">$${costos}</p></div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Ganancia Bruta</p><p class="text-2xl font-black text-amber-600">$${bruta}</p></div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Ganancia Neta Est.</p><p class="text-2xl font-black ${neta>=0?'text-emerald-600':'text-red-600'}">$${neta}</p></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 card-anim">
+          <div class="ember-card p-3.5 rounded-2xl"><p class="text-[11px] text-zinc-400">Ventas</p><p class="text-2xl font-black text-white">$${ventas}</p></div>
+          <div class="ember-card p-3.5 rounded-2xl"><p class="text-[11px] text-zinc-400">Costo Insumos</p><p class="text-2xl font-black text-zinc-300">$${costos}</p></div>
+          <div class="ember-card p-3.5 rounded-2xl"><p class="text-[11px] text-zinc-400">Ganancia Bruta</p><p class="text-2xl font-black text-amber-400">$${bruta}</p></div>
+          <div class="ember-card p-3.5 rounded-2xl"><p class="text-[11px] text-zinc-400">Ganancia Neta Est.</p><p class="text-2xl font-black ${neta>=0?'text-emerald-400':'text-red-400'}">$${neta}</p></div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3 text-center">
-          <div class="bg-white p-3 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Activos ahora</p><p class="text-xl font-black text-orange-600">${activos}</p></div>
-          <div class="bg-white p-3 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Finalizados</p><p class="text-xl font-black text-emerald-600">${finalizados}</p></div>
-          <div class="bg-white p-3 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Ticket Prom.</p><p class="text-xl font-black">$${ticketProm}</p></div>
+        <div class="grid grid-cols-3 gap-3 text-center card-anim">
+          <div class="ember-card p-3 rounded-2xl"><p class="text-[11px] text-zinc-400">Activos ahora</p><p class="text-xl font-black text-orange-400">${activos}</p></div>
+          <div class="ember-card p-3 rounded-2xl"><p class="text-[11px] text-zinc-400">Finalizados</p><p class="text-xl font-black text-emerald-400">${finalizados}</p></div>
+          <div class="ember-card p-3 rounded-2xl"><p class="text-[11px] text-zinc-400">Ticket Prom.</p><p class="text-xl font-black text-white">$${ticketProm}</p></div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5 text-xs">
-          <h3 class="font-extrabold text-sm">🏆 Platillos más vendidos (periodo)</h3>
+        <div class="ember-card p-4 rounded-2xl space-y-3 text-xs card-anim">
+          <h3 class="font-extrabold text-sm text-white">🏆 Platillos más vendidos (periodo)</h3>
           ${topProds.length ? topProds.map(([name, qty]) => `
             <div class="space-y-1">
-              <div class="flex justify-between font-bold"><span>${name}</span><span>${qty} pzas</span></div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full bg-orange-500 rounded-full" style="width:${Math.round((qty/maxTop)*100)}%"></div>
+              <div class="flex justify-between font-bold text-zinc-200"><span>${name}</span><span class="text-orange-400">${qty} pzas</span></div>
+              <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-orange-600 to-amber-400 rounded-full transition-all duration-500" style="width:${Math.round((qty/maxTop)*100)}%"></div>
               </div>
             </div>
-          `).join('') : '<p class="text-slate-400">Sin ventas en este periodo.</p>'}
+          `).join('') : '<p class="text-zinc-500">Sin ventas en este periodo.</p>'}
         </div>
       `;
     }
 
-    // 2. GESTIÓN DE PEDIDOS CON FILTROS Y DETALLE DE COCINA
+    // 2. GESTIÓN DE PEDIDOS
     function renderAdminOrders() {
       const all = state.adminData.pedidos;
       const filtered = all.filter(p => {
@@ -1129,48 +1239,47 @@
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
           ${[['activos','🔥 Activos'],['finalizados','✅ Finalizados'],['cancelados','❌ Cancelados'],['todos','Todos']].map(([k, lbl]) => `
             <button onclick="state.adminOrderFilter='${k}';renderAdminOrders()"
-              class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${state.adminOrderFilter===k ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${lbl}</button>
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${state.adminOrderFilter===k ? 'bg-orange-600 text-white' : 'bg-white/5 text-zinc-400 border border-white/10'}">${lbl}</button>
           `).join('')}
         </div>
 
         <div class="space-y-3">
-          ${filtered.length ? filtered.map(p => `
-            <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5 text-xs">
+          ${filtered.length ? filtered.map((p, idx) => `
+            <div style="animation-delay:${idx * 45}ms" class="card-anim ember-card p-4 rounded-2xl space-y-2.5 text-xs">
               <div class="flex justify-between items-start">
                 <div>
-                  <span class="font-black text-sm">${p.id} · ${p.cliente_nombre}</span>
-                  <p class="text-[11px] text-slate-500">${p.fecha} · <a href="https://wa.me/521${p.cliente_tel}" target="_blank" class="text-emerald-600 font-bold underline">${p.cliente_tel}</a></p>
-                  <p class="text-[11px] font-semibold text-slate-700 mt-0.5">📍 ${p.tipo_entrega === 'domicilio' ? p.direccion : 'Recoger en local'}</p>
+                  <span class="font-black text-sm text-white">${p.id} · ${p.cliente_nombre}</span>
+                  <p class="text-[11px] text-zinc-400">${p.fecha} · <a href="https://wa.me/521${p.cliente_tel}" target="_blank" class="text-emerald-400 font-bold underline">${p.cliente_tel}</a></p>
+                  <p class="text-[11px] font-semibold text-zinc-300 mt-0.5">📍 ${p.tipo_entrega === 'domicilio' ? p.direccion : 'Recoger en local'}</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full font-extrabold bg-orange-100 text-orange-800">${p.estado}</span>
+                <span class="px-2.5 py-1 rounded-full font-extrabold bg-orange-500/20 text-orange-300 border border-orange-500/30">${p.estado}</span>
               </div>
 
-              <!-- Desglose para cocina -->
-              <div class="bg-slate-50 rounded-xl p-2.5 space-y-1.5">
+              <div class="bg-black/30 border border-white/5 rounded-xl p-2.5 space-y-1.5">
                 ${(p.items || []).map(it => `
-                  <div class="border-b border-slate-200/60 pb-1 last:border-0 last:pb-0">
-                    <p class="font-bold">${it.qty || 1}x ${it.nombre} ($${(it.precioUnit || 0) * (it.qty || 1)})</p>
-                    ${it.salsa ? `<p class="text-[11px] text-orange-700">Salsa: ${it.salsa}</p>` : ''}
-                    ${it.sin && it.sin.length ? `<p class="text-[11px] text-red-600">SIN: ${it.sin.join(', ')}</p>` : ''}
-                    ${it.extras && it.extras.length ? `<p class="text-[11px] text-emerald-700">EXTRAS: ${it.extras.join(', ')}</p>` : ''}
-                    ${it.notas ? `<p class="text-[11px] italic text-slate-500">Nota: "${it.notas}"</p>` : ''}
+                  <div class="border-b border-white/5 pb-1 last:border-0 last:pb-0">
+                    <p class="font-bold text-zinc-100">${it.qty || 1}x ${it.nombre} ($${(it.precioUnit || 0) * (it.qty || 1)})</p>
+                    ${it.salsa ? `<p class="text-[11px] text-orange-400">Salsa: ${it.salsa}</p>` : ''}
+                    ${it.sin && it.sin.length ? `<p class="text-[11px] text-red-400">SIN: ${it.sin.join(', ')}</p>` : ''}
+                    ${it.extras && it.extras.length ? `<p class="text-[11px] text-emerald-400">EXTRAS: ${it.extras.join(', ')}</p>` : ''}
+                    ${it.notas ? `<p class="text-[11px] italic text-zinc-400">Nota: "${it.notas}"</p>` : ''}
                   </div>
                 `).join('')}
               </div>
 
-              <div class="flex justify-between text-[11px] font-bold text-slate-700">
+              <div class="flex justify-between text-[11px] font-bold text-zinc-300">
                 <span>Total: $${p.total} (Envío $${p.envio})</span>
-                <span class="text-emerald-700">Ganancia: $${p.ganancia_bruta}</span>
+                <span class="text-emerald-400">Ganancia: $${p.ganancia_bruta}</span>
               </div>
 
               <div class="flex gap-1.5 flex-wrap pt-1">
                 ${['Pendiente','Preparando','En camino','Finalizado','Cancelado'].map(st => `
                   <button onclick="setOrderStatus('${p.id}','${st}')"
-                    class="px-2.5 py-1.5 rounded-lg font-bold ${p.estado===st ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">${st}</button>
+                    class="px-2.5 py-1.5 rounded-lg font-bold transition active:scale-95 ${p.estado===st ? 'bg-orange-600 text-white' : 'bg-white/10 text-zinc-300'}">${st}</button>
                 `).join('')}
               </div>
             </div>
-          `).join('') : '<p class="text-center text-slate-400 text-xs py-10">No hay pedidos en esta categoría.</p>'}
+          `).join('') : '<p class="text-center text-zinc-500 text-xs py-10">No hay pedidos en esta categoría.</p>'}
         </div>
       `;
     }
@@ -1186,53 +1295,53 @@
     function renderAdminCalc() {
       const recetas = state.adminData.recetas || [];
       document.getElementById('adminContent').innerHTML = `
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 text-xs">
-          <h3 class="font-extrabold text-sm">🧮 Calculadora de Costos y Rentabilidad</h3>
-          <input id="calcName" placeholder="Nombre del platillo (Ej. Alitas 10 pzas)" class="w-full border border-slate-200 rounded-xl p-2 select-text" />
+        <div class="ember-card p-4 rounded-2xl space-y-3 text-xs card-anim">
+          <h3 class="font-extrabold text-sm text-white">🧮 Calculadora de Costos y Rentabilidad</h3>
+          <input id="calcName" placeholder="Nombre del platillo (Ej. Alitas 10 pzas)" class="w-full ember-input rounded-xl p-2.5 select-text" />
 
           <div class="space-y-2">
-            <p class="text-[11px] font-bold text-slate-500">Ingredientes (pon costo directo o calcula por paquete/gramaje)</p>
+            <p class="text-[11px] font-bold text-zinc-400">Ingredientes (costo directo o cálculo automático por paquete/gramaje)</p>
             ${state.calcIngs.map((it, idx) => `
-              <div class="bg-slate-50 p-2.5 rounded-xl space-y-1.5">
+              <div class="bg-black/25 border border-white/5 p-2.5 rounded-xl space-y-1.5">
                 <div class="flex gap-1.5">
-                  <input value="${it.nombre}" oninput="state.calcIngs[${idx}].nombre=this.value" placeholder="Ingrediente (ej. Alitas)" class="flex-1 bg-white border rounded-lg p-1.5 select-text" />
-                  <input type="number" value="${it.costo}" oninput="state.calcIngs[${idx}].costo=Number(this.value);updateCalcRes()" placeholder="$ Costo" class="w-24 bg-white border rounded-lg p-1.5 font-bold select-text" />
-                  <button onclick="state.calcIngs.splice(${idx},1);renderAdminCalc()" class="text-red-500 font-bold px-2">✕</button>
+                  <input value="${it.nombre}" oninput="state.calcIngs[${idx}].nombre=this.value" placeholder="Ingrediente (ej. Alitas)" class="flex-1 ember-input rounded-lg p-1.5 select-text" />
+                  <input type="number" value="${it.costo}" oninput="state.calcIngs[${idx}].costo=Number(this.value);updateCalcRes()" placeholder="$ Costo" class="w-24 ember-input rounded-lg p-1.5 font-bold select-text" />
+                  <button onclick="state.calcIngs.splice(${idx},1);renderAdminCalc()" class="text-red-400 font-bold px-2">✕</button>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5 text-[10px]">
-                  <input type="number" value="${it.costoPaq||''}" oninput="calcIngFromPack(${idx}, 'costoPaq', this.value)" placeholder="Precio paq $" class="bg-white border rounded p-1 select-text" />
-                  <input type="number" value="${it.cantPaq||''}" oninput="calcIngFromPack(${idx}, 'cantPaq', this.value)" placeholder="Cont. (g/ml/pz)" class="bg-white border rounded p-1 select-text" />
-                  <input type="number" value="${it.cantUso||''}" oninput="calcIngFromPack(${idx}, 'cantUso', this.value)" placeholder="Uso por orden" class="bg-white border rounded p-1 select-text" />
+                  <input type="number" value="${it.costoPaq||''}" oninput="calcIngFromPack(${idx}, 'costoPaq', this.value)" placeholder="Precio paq $" class="ember-input rounded p-1.5 select-text" />
+                  <input type="number" value="${it.cantPaq||''}" oninput="calcIngFromPack(${idx}, 'cantPaq', this.value)" placeholder="Cont. (g/ml/pz)" class="ember-input rounded p-1.5 select-text" />
+                  <input type="number" value="${it.cantUso||''}" oninput="calcIngFromPack(${idx}, 'cantUso', this.value)" placeholder="Uso por orden" class="ember-input rounded p-1.5 select-text" />
                 </div>
               </div>
             `).join('')}
-            <button onclick="state.calcIngs.push({nombre:'',costoPaq:0,cantPaq:0,cantUso:0,costo:0});renderAdminCalc()" class="text-orange-600 font-bold">+ Agregar ingrediente</button>
+            <button onclick="state.calcIngs.push({nombre:'',costoPaq:0,cantPaq:0,cantUso:0,costo:0});renderAdminCalc()" class="text-orange-400 font-bold">+ Agregar ingrediente</button>
           </div>
 
           <div class="grid grid-cols-3 gap-2 pt-1">
-            <div><label class="text-[10px] font-bold text-slate-500">Empaque $</label><input id="calcEmp" type="number" value="10" oninput="updateCalcRes()" class="w-full border rounded-lg p-2 select-text" /></div>
-            <div><label class="text-[10px] font-bold text-slate-500">Gas/Luz/Op $</label><input id="calcOp" type="number" value="15" oninput="updateCalcRes()" class="w-full border rounded-lg p-2 select-text" /></div>
-            <div><label class="text-[10px] font-bold text-slate-500">Precio Venta $</label><input id="calcPrice" type="number" value="155" oninput="updateCalcRes()" class="w-full border rounded-lg p-2 font-black select-text" /></div>
+            <div><label class="text-[10px] font-bold text-zinc-400">Empaque $</label><input id="calcEmp" type="number" value="10" oninput="updateCalcRes()" class="w-full ember-input rounded-lg p-2 select-text" /></div>
+            <div><label class="text-[10px] font-bold text-zinc-400">Gas/Luz/Op $</label><input id="calcOp" type="number" value="15" oninput="updateCalcRes()" class="w-full ember-input rounded-lg p-2 select-text" /></div>
+            <div><label class="text-[10px] font-bold text-zinc-400">Precio Venta $</label><input id="calcPrice" type="number" value="155" oninput="updateCalcRes()" class="w-full ember-input rounded-lg p-2 font-black select-text" /></div>
           </div>
 
-          <div id="calcSummary" class="bg-slate-900 text-white p-3.5 rounded-2xl space-y-1.5"></div>
-          <button onclick="saveCalcRecipe()" class="w-full bg-emerald-600 text-white py-2.5 rounded-xl font-bold">💾 Guardar receta en Google Sheets</button>
+          <div id="calcSummary" class="bg-black/40 border border-orange-500/25 p-3.5 rounded-2xl space-y-1.5"></div>
+          <button onclick="saveCalcRecipe()" class="w-full bg-emerald-600 text-white py-2.5 rounded-xl font-extrabold active:scale-95 transition">💾 Guardar receta en la base de datos</button>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2 text-xs">
-          <h3 class="font-extrabold text-sm">📚 Recetas Guardadas (${recetas.length})</h3>
+        <div class="ember-card p-4 rounded-2xl space-y-2 text-xs card-anim">
+          <h3 class="font-extrabold text-sm text-white">📚 Recetas Guardadas (${recetas.length})</h3>
           ${recetas.length ? recetas.map((r, i) => `
-            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl">
+            <div class="flex justify-between items-center bg-black/25 border border-white/5 p-2.5 rounded-xl">
               <div>
-                <p class="font-extrabold">${r.nombre}</p>
-                <p class="text-[11px] text-slate-500">Costo: $${r.costo_total} · Venta: $${r.precio_venta} · <span class="text-emerald-700 font-bold">Neta: $${r.ganancia_neta}</span></p>
+                <p class="font-extrabold text-zinc-100">${r.nombre}</p>
+                <p class="text-[11px] text-zinc-400">Costo: $${r.costo_total} · Venta: $${r.precio_venta} · <span class="text-emerald-400 font-bold">Neta: $${r.ganancia_neta}</span></p>
               </div>
               <div class="flex gap-1.5">
-                <button onclick="loadRecipeToCalc(${i})" class="px-2.5 py-1 rounded-lg bg-slate-200 font-bold">Cargar</button>
-                <button onclick="deleteRecipe('${r.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold">🗑️</button>
+                <button onclick="loadRecipeToCalc(${i})" class="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold">Cargar</button>
+                <button onclick="deleteRecipe('${r.id}')" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-400 font-bold">🗑️</button>
               </div>
             </div>
-          `).join('') : '<p class="text-slate-400">Aún no guardas recetas.</p>'}
+          `).join('') : '<p class="text-zinc-500">Aún no guardas recetas.</p>'}
         </div>
       `;
       updateCalcRes();
@@ -1261,12 +1370,12 @@
       const sug65 = Math.ceil(costoTotal / 0.35);
 
       document.getElementById('calcSummary').innerHTML = `
-        <div class="flex justify-between"><span>Ingredientes + empaque:</span><b>$${costoDirecto}</b></div>
-        <div class="flex justify-between"><span>Costo total (+ operativo):</span><b>$${costoTotal}</b></div>
+        <div class="flex justify-between text-zinc-300"><span>Ingredientes + empaque:</span><b>$${costoDirecto}</b></div>
+        <div class="flex justify-between text-zinc-300"><span>Costo total (+ operativo):</span><b>$${costoTotal}</b></div>
         <div class="flex justify-between text-amber-300"><span>Ganancia Bruta:</span><b>$${bruta}</b></div>
         <div class="flex justify-between text-emerald-400 text-sm"><span>Ganancia Neta (${margen}%):</span><b>$${neta}</b></div>
-        <div class="pt-1.5 border-t border-white/15 text-[11px] text-slate-300">
-          Precio sugerido: <b>$${sug55}</b> (55% margen) · <b>$${sug65}</b> (65% margen)
+        <div class="pt-1.5 border-t border-white/10 text-[11px] text-zinc-400">
+          Precio sugerido: <b class="text-white">$${sug55}</b> (55% margen) · <b class="text-white">$${sug65}</b> (65% margen)
         </div>
       `;
     }
@@ -1298,7 +1407,7 @@
       }});
       await loadAdminData();
       renderAdminCalc();
-      showToast('Receta guardada');
+      showToast('Receta guardada en la base de datos');
     }
 
     async function deleteRecipe(id) {
@@ -1312,45 +1421,45 @@
     function renderAdminPromos() {
       const { promos, cupones } = state.adminData;
       document.getElementById('adminContent').innerHTML = `
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
-          <h3 class="font-extrabold text-sm">🔥 Nueva Promoción Automática</h3>
+        <div class="ember-card p-4 rounded-2xl space-y-3 card-anim">
+          <h3 class="font-extrabold text-sm text-white">🔥 Nueva Promoción Automática</h3>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <input id="npTitulo" placeholder="Título (Ej. 15% Alitas)" class="border rounded-lg p-2 select-text" />
-            <input id="npDesc" placeholder="Descripción corta" class="border rounded-lg p-2 select-text" />
-            <select id="npTipo" class="border rounded-lg p-2"><option value="porcentaje">% Descuento</option><option value="fijo">$ Fijo MXN</option></select>
-            <input id="npValor" type="number" placeholder="Valor (ej. 15)" class="border rounded-lg p-2 select-text" />
-            <input id="npCat" placeholder="Categoría (o Todas)" value="Todas" class="border rounded-lg p-2 col-span-2 select-text" />
+            <input id="npTitulo" placeholder="Título (Ej. 15% Alitas)" class="ember-input rounded-lg p-2 select-text" />
+            <input id="npDesc" placeholder="Descripción corta" class="ember-input rounded-lg p-2 select-text" />
+            <select id="npTipo" class="ember-input rounded-lg p-2"><option value="porcentaje">% Descuento</option><option value="fijo">$ Fijo MXN</option></select>
+            <input id="npValor" type="number" placeholder="Valor (ej. 15)" class="ember-input rounded-lg p-2 select-text" />
+            <input id="npCat" placeholder="Categoría (o Todas)" value="Todas" class="ember-input rounded-lg p-2 col-span-2 select-text" />
           </div>
-          <button onclick="addPromo()" class="w-full bg-orange-600 text-white py-2.5 rounded-xl text-xs font-bold">Guardar Promoción</button>
+          <button onclick="addPromo()" class="w-full bg-orange-600 text-white py-2.5 rounded-xl text-xs font-extrabold active:scale-95">Guardar Promoción</button>
           <div class="space-y-1.5 pt-2">
             ${promos.map(p => `
-              <div class="flex justify-between items-center text-xs bg-slate-50 p-2 rounded-lg gap-2">
-                <span><b>${p.titulo}</b> (${p.valor}${p.tipo==='porcentaje'?'%':' MXN'} · ${p.categoria})</span>
+              <div class="flex justify-between items-center text-xs bg-black/25 border border-white/5 p-2.5 rounded-xl gap-2">
+                <span class="text-zinc-200"><b>${p.titulo}</b> (${p.valor}${p.tipo==='porcentaje'?'%':' MXN'} · ${p.categoria})</span>
                 <div class="flex gap-1 shrink-0">
-                  <button onclick="togglePromo('${p.id}')" class="px-2 py-1 rounded font-bold ${p.activa?'bg-emerald-100 text-emerald-700':'bg-slate-200'}">${p.activa?'Activa':'Pausada'}</button>
-                  <button onclick="deletePromo('${p.id}')" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold">🗑️</button>
+                  <button onclick="togglePromo('${p.id}')" class="px-2.5 py-1 rounded-lg font-bold ${p.activa?'bg-emerald-500/20 text-emerald-300':'bg-white/10 text-zinc-400'}">${p.activa?'Activa':'Pausada'}</button>
+                  <button onclick="deletePromo('${p.id}')" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-400 font-bold">🗑️</button>
                 </div>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
-          <h3 class="font-extrabold text-sm">🎟️ Nuevo Cupón de Descuento</h3>
+        <div class="ember-card p-4 rounded-2xl space-y-3 card-anim">
+          <h3 class="font-extrabold text-sm text-white">🎟️ Nuevo Cupón de Descuento</h3>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <input id="ncCode" placeholder="Código (Ej. VIERNES20)" class="border rounded-lg p-2 uppercase select-text" />
-            <select id="ncTipo" class="border rounded-lg p-2"><option value="porcentaje">% Descuento</option><option value="fijo">$ Fijo MXN</option></select>
-            <input id="ncValor" type="number" placeholder="Valor" class="border rounded-lg p-2 select-text" />
-            <input id="ncMin" type="number" placeholder="Compra mínima $" class="border rounded-lg p-2 select-text" />
+            <input id="ncCode" placeholder="Código (Ej. VIERNES20)" class="ember-input rounded-lg p-2 uppercase select-text" />
+            <select id="ncTipo" class="ember-input rounded-lg p-2"><option value="porcentaje">% Descuento</option><option value="fijo">$ Fijo MXN</option></select>
+            <input id="ncValor" type="number" placeholder="Valor" class="ember-input rounded-lg p-2 select-text" />
+            <input id="ncMin" type="number" placeholder="Compra mínima $" class="ember-input rounded-lg p-2 select-text" />
           </div>
-          <button onclick="addCoupon()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">Crear Cupón</button>
+          <button onclick="addCoupon()" class="w-full bg-white/15 border border-white/15 text-white py-2.5 rounded-xl text-xs font-extrabold active:scale-95">Crear Cupón</button>
           <div class="space-y-1.5 pt-2">
             ${cupones.map(c => `
-              <div class="flex justify-between items-center text-xs bg-slate-50 p-2 rounded-lg gap-2">
-                <span><b>${c.codigo}</b> (${c.valor}${c.tipo==='porcentaje'?'%':'$'} · Min $${c.minimo_compra} · Usos: ${c.usos})</span>
+              <div class="flex justify-between items-center text-xs bg-black/25 border border-white/5 p-2.5 rounded-xl gap-2">
+                <span class="text-zinc-200"><b>${c.codigo}</b> (${c.valor}${c.tipo==='porcentaje'?'%':'$'} · Min $${c.minimo_compra} · Usos: ${c.usos})</span>
                 <div class="flex gap-1 shrink-0">
-                  <button onclick="toggleCoupon('${c.codigo}')" class="px-2 py-1 rounded font-bold ${c.activo?'bg-emerald-100 text-emerald-700':'bg-slate-200'}">${c.activo?'Activo':'Inactivo'}</button>
-                  <button onclick="deleteCoupon('${c.codigo}')" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold">🗑️</button>
+                  <button onclick="toggleCoupon('${c.codigo}')" class="px-2.5 py-1 rounded-lg font-bold ${c.activo?'bg-emerald-500/20 text-emerald-300':'bg-white/10 text-zinc-400'}">${c.activo?'Activo':'Inactivo'}</button>
+                  <button onclick="deleteCoupon('${c.codigo}')" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-400 font-bold">🗑️</button>
                 </div>
               </div>
             `).join('')}
@@ -1392,42 +1501,42 @@
       const totalPuntos = clientes.reduce((a, b) => a + Number(b.puntos_actuales || 0), 0);
 
       document.getElementById('adminContent').innerHTML = `
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Clientes registrados</p><p class="text-2xl font-black">${clientes.length}</p></div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Puntos en circulación</p><p class="text-2xl font-black text-amber-600">${totalPuntos} pts</p></div>
+        <div class="grid grid-cols-2 gap-3 card-anim">
+          <div class="ember-card p-3.5 rounded-2xl"><p class="text-[11px] text-zinc-400">Clientes registrados</p><p class="text-2xl font-black text-white">${clientes.length}</p></div>
+          <div class="ember-card p-3.5 rounded-2xl"><p class="text-[11px] text-zinc-400">Puntos en circulación</p><p class="text-2xl font-black text-amber-400">${totalPuntos} pts</p></div>
         </div>
 
         <input id="clientSearchInput" type="text" value="${filterText}" oninput="renderAdminClients(this.value)"
-          placeholder="Buscar por nombre o WhatsApp..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs select-text" />
+          placeholder="Buscar por nombre o WhatsApp..." class="w-full ember-input rounded-xl px-3.5 py-2.5 text-xs select-text" />
 
         <div class="space-y-2.5">
-          ${filtered.length ? filtered.map(c => {
+          ${filtered.length ? filtered.map((c, idx) => {
             const tel = String(c.telefono || '');
             return `
-              <div class="bg-white p-3.5 rounded-2xl shadow-sm space-y-2.5 text-xs">
+              <div style="animation-delay:${idx * 40}ms" class="card-anim ember-card p-3.5 rounded-2xl space-y-2.5 text-xs">
                 <div class="flex justify-between items-start gap-2">
                   <div>
-                    <p class="font-extrabold text-sm">${c.nombre || 'Sin nombre'}</p>
-                    <p class="text-[11px] text-slate-500">
-                      <a href="https://wa.me/521${tel}" target="_blank" class="text-emerald-600 font-bold underline">WhatsApp: ${tel}</a>
+                    <p class="font-extrabold text-sm text-white">${c.nombre || 'Sin nombre'}</p>
+                    <p class="text-[11px] text-zinc-400">
+                      <a href="https://wa.me/521${tel}" target="_blank" class="text-emerald-400 font-bold underline">WhatsApp: ${tel}</a>
                       · Última: ${c.ultima_compra || 'N/A'}
                     </p>
                   </div>
                   <div class="text-right shrink-0">
-                    <span class="inline-block bg-amber-100 text-amber-900 font-black px-2.5 py-1 rounded-lg">${c.puntos_actuales} pts</span>
-                    <p class="text-[10px] text-slate-500 mt-0.5">${c.compras_totales} compras · Hist: ${c.puntos_historicos}</p>
+                    <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/30 font-black px-2.5 py-1 rounded-lg">${c.puntos_actuales} pts</span>
+                    <p class="text-[10px] text-zinc-500 mt-0.5">${c.compras_totales} compras · Hist: ${c.puntos_historicos}</p>
                   </div>
                 </div>
-                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 flex-wrap">
-                  <button onclick="adjustPoints('${tel}', 10)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">+10</button>
-                  <button onclick="adjustPoints('${tel}', 50)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">+50</button>
-                  <button onclick="adjustPoints('${tel}', -10)" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-bold">-10</button>
-                  <input id="ptsCustom_${tel}" type="number" placeholder="Ej. 25 o -25" class="w-24 border border-slate-200 rounded-lg px-2 py-1 text-xs select-text" />
-                  <button onclick="adjustPointsCustom('${tel}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold">Aplicar</button>
+                <div class="flex items-center gap-1.5 pt-2 border-t border-white/10 flex-wrap">
+                  <button onclick="adjustPoints('${tel}', 10)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold">+10</button>
+                  <button onclick="adjustPoints('${tel}', 50)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold">+50</button>
+                  <button onclick="adjustPoints('${tel}', -10)" class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-300 font-bold">-10</button>
+                  <input id="ptsCustom_${tel}" type="number" placeholder="Ej. 25 o -25" class="w-24 ember-input rounded-lg px-2 py-1 text-xs select-text" />
+                  <button onclick="adjustPointsCustom('${tel}')" class="px-2.5 py-1 rounded-lg bg-orange-600 text-white font-bold">Aplicar</button>
                 </div>
               </div>
             `;
-          }).join('') : '<p class="text-center text-slate-400 text-xs py-8">No hay clientes registrados.</p>'}
+          }).join('') : '<p class="text-center text-zinc-500 text-xs py-8">No hay clientes registrados.</p>'}
         </div>
       `;
 
@@ -1456,20 +1565,20 @@
       const isEdit = Boolean(state.editingMenuId);
 
       document.getElementById('adminContent').innerHTML = `
-        <div id="menuEditorCard" class="bg-white p-4 rounded-2xl shadow-sm space-y-3 text-xs">
+        <div id="menuEditorCard" class="ember-card p-4 rounded-2xl space-y-3 text-xs card-anim">
           <div class="flex justify-between items-center">
-            <h3 class="font-extrabold text-sm">${isEdit ? '✏️ Editando platillo' : '➕ Nuevo platillo'}</h3>
-            ${isEdit ? `<button onclick="resetMenuForm()" class="text-red-500 font-bold">Cancelar edición</button>` : ''}
+            <h3 class="font-extrabold text-sm text-white">${isEdit ? '✏️ Editando platillo' : '➕ Nuevo platillo'}</h3>
+            ${isEdit ? `<button onclick="resetMenuForm()" class="text-red-400 font-bold">Cancelar edición</button>` : ''}
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div class="col-span-2">
-              <label class="text-[11px] font-bold text-slate-500">Nombre del platillo</label>
-              <input id="emNombre" placeholder="Ej. Boneless 250g" class="w-full border border-slate-200 rounded-lg p-2 select-text" />
+              <label class="text-[11px] font-bold text-zinc-400">Nombre del platillo</label>
+              <input id="emNombre" placeholder="Ej. Boneless 250g" class="w-full ember-input rounded-lg p-2 select-text" />
             </div>
             <div>
-              <label class="text-[11px] font-bold text-slate-500">Categoría</label>
-              <input id="emCat" list="catSuggestions" placeholder="Alitas, Hamburguesas..." class="w-full border border-slate-200 rounded-lg p-2 select-text" />
+              <label class="text-[11px] font-bold text-zinc-400">Categoría</label>
+              <input id="emCat" list="catSuggestions" placeholder="Alitas, Hamburguesas..." class="w-full ember-input rounded-lg p-2 select-text" />
               <datalist id="catSuggestions">
                 <option value="Alitas"></option><option value="Boneless"></option>
                 <option value="Hamburguesas"></option><option value="Combos"></option>
@@ -1477,84 +1586,84 @@
               </datalist>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
-              <div><label class="text-[11px] font-bold text-slate-500">Precio $</label><input id="emPrecio" type="number" oninput="updateEditorMargin()" placeholder="155" class="w-full border border-slate-200 rounded-lg p-2 font-bold select-text" /></div>
-              <div><label class="text-[11px] font-bold text-slate-500">Costo $</label><input id="emCosto" type="number" oninput="updateEditorMargin()" placeholder="65" class="w-full border border-slate-200 rounded-lg p-2 select-text" /></div>
+              <div><label class="text-[11px] font-bold text-zinc-400">Precio $</label><input id="emPrecio" type="number" oninput="updateEditorMargin()" placeholder="155" class="w-full ember-input rounded-lg p-2 font-bold select-text" /></div>
+              <div><label class="text-[11px] font-bold text-zinc-400">Costo $</label><input id="emCosto" type="number" oninput="updateEditorMargin()" placeholder="65" class="w-full ember-input rounded-lg p-2 select-text" /></div>
             </div>
           </div>
 
-          <p id="emMarginInfo" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg hidden"></p>
+          <p id="emMarginInfo" class="text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1.5 rounded-lg hidden"></p>
 
           <div>
-            <label class="text-[11px] font-bold text-slate-500">Descripción</label>
-            <input id="emDesc" placeholder="Ej. Crujientes bañados en tu salsa favorita con ranch." class="w-full border border-slate-200 rounded-lg p-2 select-text" />
+            <label class="text-[11px] font-bold text-zinc-400">Descripción</label>
+            <input id="emDesc" placeholder="Ej. Crujientes bañados en tu salsa favorita con ranch." class="w-full ember-input rounded-lg p-2 select-text" />
           </div>
 
           <div class="flex gap-2.5 items-center">
-            <img id="emPreview" src="https://via.placeholder.com/100?text=Foto" class="w-16 h-16 rounded-xl object-cover bg-slate-100 border shrink-0" />
+            <img id="emPreview" src="https://via.placeholder.com/100?text=Foto" class="w-16 h-16 rounded-xl object-cover bg-zinc-900 border border-white/10 shrink-0" />
             <div class="flex-1 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <label class="text-[11px] font-bold text-slate-500">Imagen del platillo</label>
-                <label for="emFile" id="btnUploadImg" class="cursor-pointer bg-slate-900 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold active:scale-95 transition">📷 Subir foto</label>
+                <label class="text-[11px] font-bold text-zinc-400">Imagen del platillo</label>
+                <label for="emFile" id="btnUploadImg" class="cursor-pointer bg-orange-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold active:scale-95 transition">📷 Subir foto</label>
                 <input id="emFile" type="file" accept="image/*" onchange="handleImageUpload(this)" class="hidden" />
               </div>
-              <input id="emImg" type="url" oninput="previewEditorImage()" placeholder="Pega una URL o sube una foto..." class="w-full border border-slate-200 rounded-lg p-2 select-text" />
+              <input id="emImg" type="url" oninput="previewEditorImage()" placeholder="Pega una URL o sube una foto..." class="w-full ember-input rounded-lg p-2 select-text" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div><label class="text-[11px] font-bold text-slate-500">Salsas (por coma)</label><input id="emSalsas" placeholder="BBQ, Mango Habanero, Búfalo" class="w-full border border-slate-200 rounded-lg p-2 select-text" /></div>
-            <div><label class="text-[11px] font-bold text-slate-500">Ingredientes quitables (por coma)</label><input id="emIngs" placeholder="Lechuga, Jitomate, Cebolla" class="w-full border border-slate-200 rounded-lg p-2 select-text" /></div>
+            <div><label class="text-[11px] font-bold text-zinc-400">Salsas (por coma)</label><input id="emSalsas" placeholder="BBQ, Mango Habanero, Búfalo" class="w-full ember-input rounded-lg p-2 select-text" /></div>
+            <div><label class="text-[11px] font-bold text-zinc-400">Ingredientes quitables (por coma)</label><input id="emIngs" placeholder="Lechuga, Jitomate, Cebolla" class="w-full ember-input rounded-lg p-2 select-text" /></div>
           </div>
 
-          <div class="bg-slate-50 p-2.5 rounded-xl space-y-2">
+          <div class="bg-black/25 border border-white/5 p-2.5 rounded-xl space-y-2">
             <div class="flex justify-between items-center">
-              <span class="text-[11px] font-bold text-slate-600">Extras con costo adicional</span>
-              <button onclick="addEditorExtraRow()" class="text-orange-600 font-bold">+ Agregar extra</button>
+              <span class="text-[11px] font-bold text-zinc-300">Extras con costo adicional</span>
+              <button onclick="addEditorExtraRow()" class="text-orange-400 font-bold">+ Agregar extra</button>
             </div>
             <div id="emExtrasList" class="space-y-1.5"></div>
           </div>
 
-          <button id="btnSaveMenu" onclick="saveMenuForm()" class="w-full bg-orange-600 text-white py-2.5 rounded-xl font-bold active:scale-95 transition">
+          <button id="btnSaveMenu" onclick="saveMenuForm()" class="w-full bg-gradient-to-r from-orange-600 to-amber-500 text-white py-2.5 rounded-xl font-extrabold active:scale-95 transition">
             ${isEdit ? 'Guardar cambios del platillo' : 'Agregar platillo al menú'}
           </button>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2 text-xs">
-          <h3 class="font-extrabold text-sm">🍔 Platillos en el Menú (${state.adminData.menu.length})</h3>
+        <div class="ember-card p-4 rounded-2xl space-y-2 text-xs card-anim">
+          <h3 class="font-extrabold text-sm text-white">🍔 Platillos en el Menú (${state.adminData.menu.length})</h3>
           ${state.adminData.menu.map(m => {
             const disp = m.disponible === true || String(m.disponible).toLowerCase() === 'true';
             return `
-              <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl">
+              <div class="flex items-center justify-between gap-2 bg-black/25 border border-white/5 p-2 rounded-xl">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <img src="${m.imagen || 'https://via.placeholder.com/60?text=Sin'}" class="w-11 h-11 rounded-lg object-cover bg-slate-200 shrink-0" />
+                  <img src="${m.imagen || 'https://via.placeholder.com/60?text=Sin'}" class="w-11 h-11 rounded-lg object-cover bg-zinc-900 shrink-0" />
                   <div class="truncate">
-                    <p class="font-bold truncate">${m.nombre}</p>
-                    <p class="text-[11px] text-slate-500">${m.categoria} · Venta $${m.precio} · Costo $${m.costo}</p>
+                    <p class="font-bold truncate text-white">${m.nombre}</p>
+                    <p class="text-[11px] text-zinc-400">${m.categoria} · Venta $${m.precio} · Costo $${m.costo}</p>
                   </div>
                 </div>
                 <div class="flex gap-1.5 shrink-0">
-                  <button onclick="editMenuItem('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-800 font-bold">Editar</button>
-                  <button onclick="toggleMenuItem('${m.id}')" class="px-2.5 py-1.5 rounded-lg font-bold ${disp ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${disp ? 'Activo' : 'Agotado'}</button>
-                  <button onclick="deleteMenuItem('${m.id}', '${String(m.nombre).replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold" title="Eliminar">🗑️</button>
+                  <button onclick="editMenuItem('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-zinc-200 font-bold">Editar</button>
+                  <button onclick="toggleMenuItem('${m.id}')" class="px-2.5 py-1.5 rounded-lg font-bold ${disp ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${disp ? 'Activo' : 'Agotado'}</button>
+                  <button onclick="deleteMenuItem('${m.id}', '${String(m.nombre).replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-400 font-bold" title="Eliminar">🗑️</button>
                 </div>
               </div>
             `;
           }).join('')}
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5 text-xs">
-          <h3 class="font-extrabold text-sm">⚙️ Reglas de Puntos, Negocio y Seguridad</h3>
+        <div class="ember-card p-4 rounded-2xl space-y-2.5 text-xs card-anim">
+          <h3 class="font-extrabold text-sm text-white">⚙️ Reglas de Puntos, Negocio y Seguridad</h3>
           <div class="grid grid-cols-2 gap-2">
-            <div><label>WhatsApp (521...)</label><input id="cfgWa" value="${cfg.whatsapp||''}" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label>Envío MXN</label><input id="cfgEnv" type="number" value="${cfg.costo_envio||35}" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label>Pts por cada $10</label><input id="cfgPts10" type="number" value="${cfg.puntos_por_10_pesos||1}" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label>Valor de 1 pt ($)</label><input id="cfgValPt" type="number" value="${cfg.valor_punto_mxn||1}" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label>Compras para bono</label><input id="cfgMeta" type="number" value="${cfg.compras_para_bono||5}" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label>Puntos de bono</label><input id="cfgBono" type="number" value="${cfg.puntos_bono||50}" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label>Gasto op. / pedido $</label><input id="cfgOp" type="number" value="${cfg.gasto_operativo_pedido||15}" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label>PIN Propietario</label><input id="cfgPin" type="text" value="${cfg.pin_admin||'1234'}" class="w-full border rounded-lg p-1.5 select-text" /></div>
+            <div><label class="text-zinc-400">WhatsApp (521...)</label><input id="cfgWa" value="${cfg.whatsapp||''}" class="w-full ember-input rounded-lg p-1.5 select-text" /></div>
+            <div><label class="text-zinc-400">Envío MXN</label><input id="cfgEnv" type="number" value="${cfg.costo_envio||35}" class="w-full ember-input rounded-lg p-1.5 select-text" /></div>
+            <div><label class="text-zinc-400">Pts por cada $10</label><input id="cfgPts10" type="number" value="${cfg.puntos_por_10_pesos||1}" class="w-full ember-input rounded-lg p-1.5 select-text" /></div>
+            <div><label class="text-zinc-400">Valor de 1 pt ($)</label><input id="cfgValPt" type="number" value="${cfg.valor_punto_mxn||1}" class="w-full ember-input rounded-lg p-1.5 select-text" /></div>
+            <div><label class="text-zinc-400">Compras para bono</label><input id="cfgMeta" type="number" value="${cfg.compras_para_bono||5}" class="w-full ember-input rounded-lg p-1.5 select-text" /></div>
+            <div><label class="text-zinc-400">Puntos de bono</label><input id="cfgBono" type="number" value="${cfg.puntos_bono||50}" class="w-full ember-input rounded-lg p-1.5 select-text" /></div>
+            <div><label class="text-zinc-400">Gasto op. / pedido $</label><input id="cfgOp" type="number" value="${cfg.gasto_operativo_pedido||15}" class="w-full ember-input rounded-lg p-1.5 select-text" /></div>
+            <div><label class="text-zinc-400">PIN Propietario</label><input id="cfgPin" type="text" value="${cfg.pin_admin||'1234'}" class="w-full ember-input rounded-lg p-1.5 select-text" /></div>
           </div>
-          <button onclick="saveAdminConfig()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-bold">Guardar Configuración</button>
+          <button onclick="saveAdminConfig()" class="w-full bg-white/15 border border-white/15 text-white py-2.5 rounded-xl font-extrabold active:scale-95">Guardar Configuración</button>
         </div>
       `;
       renderEditorExtras();
@@ -1584,12 +1693,12 @@
     function renderEditorExtras() {
       const wrap = document.getElementById('emExtrasList');
       if (!wrap) return;
-      if (!state.editorExtras.length) { wrap.innerHTML = `<p class="text-[11px] text-slate-400">Sin extras configurados.</p>`; return; }
+      if (!state.editorExtras.length) { wrap.innerHTML = `<p class="text-[11px] text-zinc-500">Sin extras configurados.</p>`; return; }
       wrap.innerHTML = state.editorExtras.map((ex, i) => `
         <div class="flex gap-1.5">
-          <input value="${ex.nombre || ''}" oninput="state.editorExtras[${i}].nombre=this.value" placeholder="Ej. Papas chicas" class="flex-1 bg-white border border-slate-200 rounded-lg p-1.5 select-text" />
-          <input type="number" value="${ex.precio || ''}" oninput="state.editorExtras[${i}].precio=Number(this.value)" placeholder="$" class="w-20 bg-white border border-slate-200 rounded-lg p-1.5 select-text" />
-          <button onclick="state.editorExtras.splice(${i},1);renderEditorExtras()" class="text-red-500 font-bold px-2">✕</button>
+          <input value="${ex.nombre || ''}" oninput="state.editorExtras[${i}].nombre=this.value" placeholder="Ej. Papas chicas" class="flex-1 ember-input rounded-lg p-1.5 select-text" />
+          <input type="number" value="${ex.precio || ''}" oninput="state.editorExtras[${i}].precio=Number(this.value)" placeholder="$" class="w-20 ember-input rounded-lg p-1.5 select-text" />
+          <button onclick="state.editorExtras.splice(${i},1);renderEditorExtras()" class="text-red-400 font-bold px-2">✕</button>
         </div>
       `).join('');
     }
@@ -1632,7 +1741,7 @@
         if (!res.ok) throw new Error(res.error);
         document.getElementById('emImg').value = res.url;
         previewEditorImage();
-        showToast('Foto subida a Google Drive');
+        showToast('Foto guardada en la nube');
       } catch (err) {
         alert('Error al subir imagen: ' + err.message);
       } finally {
@@ -1663,7 +1772,7 @@
 
       const extrasLimpios = state.editorExtras.filter(e => e.nombre && e.nombre.trim()).map(e => ({ nombre: e.nombre.trim(), precio: Number(e.precio || 0) }));
       const btn = document.getElementById('btnSaveMenu');
-      btn.disabled = true; btn.textContent = 'Guardando...';
+      btn.disabled = true; btn.textContent = 'Guardando en la base de datos...';
       try {
         const res = await apiPost({
           action: 'saveMenuItem', pin: state.adminPin,
