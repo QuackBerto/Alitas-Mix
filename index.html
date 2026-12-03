@@ -16,54 +16,244 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html, body { overscroll-behavior: none; touch-action: manipulation; background: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body {
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem); }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
   </style>
 </head>
 <body class="pb-24 text-slate-900 select-none">
 
-  <!-- HEADER -->
+  <!-- HEADER SUPERIOR FIJO -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
     <div id="brandLogo" class="flex items-center gap-2 cursor-pointer">
-      <span class="text-2xl">🔥</span>
+      <div class="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center text-lg font-black shadow-sm">🔥</div>
       <div>
-        <h1 class="font-extrabold text-lg leading-tight tracking-tight">Brasa &amp; Alitas</h1>
+        <h1 class="font-extrabold text-base leading-tight tracking-tight">Brasa &amp; Alitas</h1>
         <p class="text-[11px] text-emerald-600 font-semibold">● Abierto ahora · 25-35 min</p>
       </div>
     </div>
-    <button onclick="openRewardsModal()" class="bg-amber-100 text-amber-900 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+    <button onclick="switchClientTab('profile')" class="bg-amber-100 text-amber-900 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
       <span>⭐</span> <span id="headerPointsLabel">Mis Puntos</span>
     </button>
   </header>
 
-  <!-- BANNERS DE PROMOCIONES ACTIVAS -->
-  <section id="promoBannerWrap" class="hidden px-4 pt-3">
-    <div id="promoBannerList" class="flex gap-2.5 overflow-x-auto no-scrollbar"></div>
-  </section>
+  <!-- ========================================================= -->
+  <!-- VISTA 1: MENÚ PRINCIPAL (ESTILO UBER EATS)                -->
+  <!-- ========================================================= -->
+  <div id="view-menu" class="view-section active max-w-5xl mx-auto">
+    <!-- Banners de Promociones -->
+    <section id="promoBannerWrap" class="hidden px-4 pt-3">
+      <div id="promoBannerList" class="flex gap-2.5 overflow-x-auto no-scrollbar"></div>
+    </section>
 
-  <!-- BUSCADOR Y CATEGORÍAS -->
-  <section class="px-4 pt-3 space-y-3">
-    <input id="searchInput" type="text" placeholder="Buscar alitas, hamburguesas, combos..." oninput="renderMenu()"
-      class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 select-text" />
-    <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-  </section>
-
-  <!-- MENÚ -->
-  <main id="menuGrid" class="px-4 pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-    <div class="col-span-full text-center py-12 text-slate-400 text-sm">Cargando menú desde Google Sheets...</div>
-  </main>
-
-  <!-- BARRA FLOTANTE CARRITO -->
-  <div id="cartBar" class="hidden fixed bottom-4 inset-x-4 z-40 max-w-xl mx-auto">
-    <button onclick="openCartModal()" class="w-full bg-slate-900 text-white rounded-2xl px-5 py-3.5 shadow-xl flex items-center justify-between active:scale-[0.98] transition">
-      <div class="flex items-center gap-3">
-        <span id="cartCount" class="bg-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">0</span>
-        <span class="font-bold text-sm">Ver pedido</span>
+    <!-- Buscador y Categorías -->
+    <section class="px-4 pt-3 space-y-3">
+      <div class="relative">
+        <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+        <input id="searchInput" type="text" placeholder="Buscar alitas, hamburguesas, combos..." oninput="renderMenu()"
+          class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 select-text" />
       </div>
-      <span id="cartTotalBar" class="font-extrabold text-base">$0</span>
-    </button>
+      <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- Grid de Platillos -->
+    <main id="menuGrid" class="px-4 pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div class="col-span-full text-center py-14 text-slate-400 text-sm">Cargando menú desde Google Sheets...</div>
+    </main>
   </div>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 2: CARRITO Y CHECKOUT DEDICADO                      -->
+  <!-- ========================================================= -->
+  <div id="view-cart" class="view-section max-w-2xl mx-auto px-4 pt-4 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-black">🛒 Mi Carrito</h2>
+      <button id="btnClearCart" onclick="clearCart()" class="hidden text-xs font-bold text-red-500">Vaciar todo</button>
+    </div>
+
+    <div id="cartEmptyState" class="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-3">
+      <div class="text-4xl">🍗</div>
+      <p class="font-extrabold text-base">Tu carrito está vacío</p>
+      <p class="text-xs text-slate-500">Agrega alitas, hamburguesas o combos para comenzar tu pedido y acumular puntos.</p>
+      <button onclick="switchClientTab('menu')" class="bg-orange-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold active:scale-95 transition">Explorar Menú</button>
+    </div>
+
+    <div id="cartContentWrap" class="hidden space-y-4">
+      <!-- Lista de items -->
+      <div id="cartItemsList" class="space-y-2.5"></div>
+
+      <!-- Cupón -->
+      <div class="bg-white border border-slate-200 p-3.5 rounded-2xl space-y-2">
+        <label class="text-xs font-bold text-slate-700">🎟️ ¿Tienes un cupón de descuento?</label>
+        <div class="flex gap-2">
+          <input id="couponInput" type="text" placeholder="Ej. BIENVENIDO10" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs uppercase select-text" />
+          <button onclick="applyCoupon()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold active:scale-95">Aplicar</button>
+        </div>
+        <p id="couponMsg" class="text-xs font-semibold"></p>
+      </div>
+
+      <!-- Datos de entrega -->
+      <div class="bg-white border border-slate-200 p-4 rounded-2xl space-y-3">
+        <h3 class="text-xs font-extrabold uppercase text-slate-500">Datos de tu pedido</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="coName" type="text" placeholder="Tu nombre completo" onchange="saveProfileLocal()" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm select-text" />
+          <input id="coPhone" type="tel" maxlength="10" placeholder="WhatsApp (10 dígitos)" onchange="syncCustomerFromCheckout()" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm select-text" />
+        </div>
+
+        <!-- Canje de Puntos -->
+        <div id="usePointsBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-extrabold text-amber-900">⭐ Tienes <span id="coAvailPts">0</span> puntos ($<span id="coAvailMxn">0</span> MXN)</p>
+            <p class="text-[11px] text-amber-700">Activa para descuento o compra gratis</p>
+          </div>
+          <input id="usePointsToggle" type="checkbox" onchange="renderCartSummary()" class="w-5 h-5 accent-orange-600" />
+        </div>
+
+        <!-- Tipo de entrega -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnDomicilio" onclick="setDelivery('domicilio')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700">🛵 Envío a domicilio</button>
+          <button id="btnRecoger" onclick="setDelivery('recoger')" class="py-2.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600">🏪 Recoger en local</button>
+        </div>
+        <input id="coAddress" type="text" placeholder="Calle, número, colonia y referencias" onchange="saveProfileLocal()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm select-text" />
+      </div>
+
+      <!-- Resumen financiero -->
+      <div class="bg-white border border-slate-200 p-4 rounded-2xl space-y-3">
+        <div id="cartSummary" class="space-y-1.5 text-sm"></div>
+        <button id="btnSubmitOrder" onclick="submitOrder()" class="w-full bg-emerald-600 text-white font-extrabold py-3.5 rounded-xl shadow-md active:scale-[0.98] transition">
+          Confirmar pedido y enviar por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 3: MIS ÓRDENES (PENDIENTES E HISTORIAL)             -->
+  <!-- ========================================================= -->
+  <div id="view-orders" class="view-section max-w-2xl mx-auto px-4 pt-4 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-black">📦 Mis Órdenes</h2>
+      <button onclick="loadCustomerOrders(true)" class="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95">↻ Actualizar</button>
+    </div>
+
+    <!-- Vincular teléfono si no hay uno guardado -->
+    <div id="ordersPhoneGate" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
+      <p class="text-xs text-slate-600 font-semibold">Ingresa tu WhatsApp (10 dígitos) para rastrear tus pedidos pendientes y ver tu historial:</p>
+      <div class="flex gap-2">
+        <input id="ordersPhoneInput" type="tel" maxlength="10" placeholder="5512345678" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
+        <button onclick="lookupFromOrders()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold">Buscar</button>
+      </div>
+    </div>
+
+    <!-- Sub-pestañas Pendientes / Historial -->
+    <div id="ordersSubTabsWrap" class="hidden space-y-3">
+      <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-xl">
+        <button id="subTabPending" onclick="setOrdersSubTab('pending')" class="py-2 rounded-lg text-xs font-extrabold bg-white shadow-sm text-slate-900">⏳ Pendientes (<span id="pendingCountBadge">0</span>)</button>
+        <button id="subTabHistory" onclick="setOrdersSubTab('history')" class="py-2 rounded-lg text-xs font-bold text-slate-600">✅ Historial (<span id="historyCountBadge">0</span>)</button>
+      </div>
+      <div id="customerOrdersList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 4: MI PERFIL Y CLUB DE PUNTOS                       -->
+  <!-- ========================================================= -->
+  <div id="view-profile" class="view-section max-w-2xl mx-auto px-4 pt-4 space-y-4">
+    <h2 class="text-xl font-black">⭐ Mi Club de Puntos</h2>
+
+    <!-- Tarjeta de Puntos -->
+    <div class="bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 text-white rounded-3xl p-5 shadow-lg space-y-3">
+      <div class="flex justify-between items-center">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider opacity-85 font-bold">Tarjeta de Recompensas</p>
+          <p id="profCardName" class="text-lg font-black">Invitado</p>
+        </div>
+        <span id="profCardCompras" class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">0 compras</span>
+      </div>
+
+      <div class="flex items-baseline gap-2">
+        <span id="profCardPoints" class="text-4xl font-black">0</span>
+        <span class="text-sm font-bold opacity-90">puntos disponibles</span>
+      </div>
+      <p id="profCardEquiv" class="text-xs opacity-95">Equivalen a $0 MXN en descuentos o pedidos gratis.</p>
+
+      <!-- Barra de progreso para bono -->
+      <div class="bg-black/20 rounded-2xl p-3 space-y-1.5">
+        <div class="flex justify-between text-[11px] font-bold">
+          <span>Progreso hacia tu bono</span>
+          <span id="profBonoProgressText">0 / 5 compras</span>
+        </div>
+        <div class="w-full h-2.5 bg-white/25 rounded-full overflow-hidden">
+          <div id="profBonoBar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p id="profBonoHint" class="text-[11px] opacity-90"></p>
+      </div>
+    </div>
+
+    <!-- Guardar / Consultar Cuenta -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+      <h3 class="font-extrabold text-sm">👤 Mis Datos Guardados</h3>
+      <p class="text-xs text-slate-500">Guarda tu número y dirección para pedir en 2 toques y sincronizar tus puntos en cualquier momento.</p>
+      <div class="space-y-2.5">
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">WhatsApp (10 dígitos)</label>
+          <div class="flex gap-2 mt-0.5">
+            <input id="profPhone" type="tel" maxlength="10" placeholder="5512345678" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
+            <button onclick="lookupFromProfile()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold">Sincronizar</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">Tu nombre</label>
+          <input id="profName" type="text" placeholder="Ej. Carlos López" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-0.5 select-text" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">Dirección predeterminada</label>
+          <input id="profAddress" type="text" placeholder="Calle, número, colonia y referencias" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-0.5 select-text" />
+        </div>
+        <button onclick="saveFullProfile()" class="w-full bg-orange-600 text-white py-2.5 rounded-xl text-xs font-extrabold active:scale-95 transition">Guardar mis datos</button>
+      </div>
+    </div>
+
+    <!-- Reglas del programa -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5 text-xs text-slate-600">
+      <h3 class="font-extrabold text-sm text-slate-900">💡 ¿Cómo funcionan los puntos?</h3>
+      <p id="profRulesText">Gana puntos automáticamente en cada pedido y úsalos en el carrito para bajar tu cuenta o pagar gratis.</p>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR (APP NATIVA)                 -->
+  <!-- ========================================================= -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-4 pt-1.5 pb-1">
+      <button onclick="switchClientTab('menu')" class="nav-btn flex flex-col items-center gap-0.5 text-orange-600" data-tab="menu">
+        <span class="text-xl leading-none">🍔</span>
+        <span class="text-[10px] font-extrabold">Menú</span>
+      </button>
+      <button onclick="switchClientTab('cart')" class="nav-btn relative flex flex-col items-center gap-0.5 text-slate-400" data-tab="cart">
+        <span class="text-xl leading-none">🛒</span>
+        <span id="navCartBadge" class="hidden absolute top-0 right-1/4 bg-orange-600 text-white text-[9px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+        <span class="text-[10px] font-bold">Carrito</span>
+      </button>
+      <button onclick="switchClientTab('orders')" class="nav-btn relative flex flex-col items-center gap-0.5 text-slate-400" data-tab="orders">
+        <span class="text-xl leading-none">📦</span>
+        <span id="navOrdersBadge" class="hidden absolute top-0 right-1/4 bg-emerald-600 text-white text-[9px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+        <span class="text-[10px] font-bold">Mis Órdenes</span>
+      </button>
+      <button onclick="switchClientTab('profile')" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400" data-tab="profile">
+        <span class="text-xl leading-none">⭐</span>
+        <span class="text-[10px] font-bold">Puntos</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- MODAL PERSONALIZACIÓN PRODUCTO -->
   <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
@@ -97,93 +287,23 @@
           <input id="pmNotes" type="text" placeholder="Ej. Bien doradas, salsa aparte..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
         </div>
       </div>
-      <div class="p-4 border-t border-slate-100 bg-white">
-        <button onclick="addToCart()" class="w-full bg-orange-600 text-white font-bold py-3.5 rounded-xl active:scale-95 transition">
-          Agregar al pedido · <span id="pmBtnTotal">$0</span>
+      <div class="p-4 border-t border-slate-100 bg-white flex items-center gap-3">
+        <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden shrink-0">
+          <button onclick="changePmQty(-1)" class="px-3 py-2.5 font-black text-base bg-slate-50 active:bg-slate-200">−</button>
+          <span id="pmQtyLabel" class="px-3 font-extrabold text-sm">1</span>
+          <button onclick="changePmQty(1)" class="px-3 py-2.5 font-black text-base bg-slate-50 active:bg-slate-200">+</button>
+        </div>
+        <button onclick="addToCart()" class="flex-1 bg-orange-600 text-white font-bold py-3 rounded-xl active:scale-95 transition text-sm">
+          Agregar · <span id="pmBtnTotal">$0</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL RECOMPENSAS CLIENTE -->
-  <div id="rewardsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4">
-      <div class="flex justify-between items-center">
-        <h2 class="font-extrabold text-lg">⭐ Club de Puntos</h2>
-        <button onclick="closeModal('rewardsModal')" class="text-slate-400 font-bold text-lg">✕</button>
-      </div>
-      <p class="text-xs text-slate-500">Ingresa tu WhatsApp (10 dígitos) para consultar tus puntos acumulados y compras hacia tu bono gratis.</p>
-      <div class="flex gap-2">
-        <input id="rewardsPhoneInput" type="tel" maxlength="10" placeholder="5512345678" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
-        <button onclick="lookupCustomer()" class="bg-slate-900 text-white px-4 rounded-xl text-xs font-bold">Consultar</button>
-      </div>
-      <div id="rewardsCard" class="hidden bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 space-y-2">
-        <div class="flex justify-between items-center">
-          <span class="text-xs opacity-90" id="rcName">Cliente</span>
-          <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full font-bold" id="rcCompras">0 compras</span>
-        </div>
-        <div class="text-3xl font-black"><span id="rcPuntos">0</span> pts</div>
-        <p class="text-xs opacity-90" id="rcEquiv">Equivalen a $0 MXN en descuentos o compras gratis.</p>
-        <p class="text-[11px] bg-black/20 rounded-lg px-2.5 py-1.5" id="rcBonoInfo"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL CARRITO Y CHECKOUT -->
-  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b flex justify-between items-center">
-        <h2 class="font-extrabold text-lg">Tu Pedido</h2>
-        <button onclick="closeModal('cartModal')" class="font-bold text-slate-400 text-lg">✕</button>
-      </div>
-      <div class="p-4 overflow-y-auto space-y-4 flex-1">
-        <div id="cartItemsList" class="space-y-2.5"></div>
-
-        <!-- Cupón -->
-        <div class="bg-slate-50 p-3 rounded-xl space-y-2">
-          <label class="text-xs font-bold text-slate-600">¿Tienes un cupón?</label>
-          <div class="flex gap-2">
-            <input id="couponInput" type="text" placeholder="Ej. BIENVENIDO10" class="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs uppercase select-text" />
-            <button onclick="applyCoupon()" class="bg-slate-900 text-white px-3.5 rounded-lg text-xs font-bold">Aplicar</button>
-          </div>
-          <p id="couponMsg" class="text-xs font-semibold"></p>
-        </div>
-
-        <!-- Datos Cliente y Puntos -->
-        <div class="space-y-2.5">
-          <div class="grid grid-cols-2 gap-2">
-            <input id="coName" type="text" placeholder="Tu nombre" class="border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
-            <input id="coPhone" type="tel" maxlength="10" placeholder="WhatsApp (10 dig)" onchange="syncCustomerFromCheckout()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
-          </div>
-          <div id="usePointsBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between">
-            <div>
-              <p class="text-xs font-bold text-amber-900">Tienes <span id="coAvailPts">0</span> puntos ($<span id="coAvailMxn">0</span>)</p>
-              <p class="text-[11px] text-amber-700">Úsalos para descuento o pagar gratis</p>
-            </div>
-            <input id="usePointsToggle" type="checkbox" onchange="renderCartSummary()" class="w-5 h-5 accent-orange-600" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnDomicilio" onclick="setDelivery('domicilio')" class="py-2 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700">🛵 A domicilio</button>
-            <button id="btnRecoger" onclick="setDelivery('recoger')" class="py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600">🏪 Recoger en local</button>
-          </div>
-          <input id="coAddress" type="text" placeholder="Calle, número, colonia y referencias" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm select-text" />
-        </div>
-
-        <!-- Resumen -->
-        <div id="cartSummary" class="border-t pt-3 space-y-1 text-sm"></div>
-      </div>
-      <div class="p-4 border-t bg-white">
-        <button id="btnSubmitOrder" onclick="submitOrder()" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-xl active:scale-95 transition">
-          Confirmar y enviar por WhatsApp
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PIN ADMIN -->
+  <!-- MODAL PIN PROPIETARIO -->
   <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 text-center">
-      <h2 class="font-extrabold text-lg">🔐 Acceso Administrador</h2>
+      <h2 class="font-extrabold text-lg">🔐 Menú de Propietario</h2>
       <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN (default 1234)" class="w-full text-center tracking-widest text-xl border border-slate-300 rounded-xl py-2.5 select-text" />
       <div class="flex gap-2">
         <button onclick="closeModal('pinModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-sm font-bold">Cancelar</button>
@@ -192,43 +312,58 @@
     </div>
   </div>
 
-  <!-- PANEL ADMINISTRADOR OCULTO -->
+  <!-- ========================================================= -->
+  <!-- PANEL DE PROPIETARIO OCULTO (COMPLETO)                    -->
+  <!-- ========================================================= -->
   <div id="adminPanel" class="hidden fixed inset-0 z-50 bg-slate-100 flex flex-col">
     <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center shrink-0">
-      <span class="font-extrabold">⚙️ Panel Admin</span>
+      <span class="font-extrabold text-sm">⚙️ Panel de Propietario</span>
       <div class="flex gap-2">
-        <button onclick="loadAdminData()" class="bg-white/15 px-3 py-1 rounded-lg text-xs font-bold">↻ Actualizar</button>
+        <button onclick="refreshAdminCurrentTab()" class="bg-white/15 px-3 py-1 rounded-lg text-xs font-bold">↻ Actualizar</button>
         <button onclick="closeModal('adminPanel')" class="bg-red-500 px-3 py-1 rounded-lg text-xs font-bold">Salir</button>
       </div>
     </div>
     <div class="bg-white border-b px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
-      <button onclick="switchAdminTab('dash')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white" data-tab="dash">📊 Ganancias</button>
-      <button onclick="switchAdminTab('orders')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100" data-tab="orders">🧾 Pedidos</button>
-      <button onclick="switchAdminTab('promos')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100" data-tab="promos">🎁 Promos y Cupones</button>
-      <button onclick="switchAdminTab('clients')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100" data-tab="clients">⭐ Clientes</button>
-      <button onclick="switchAdminTab('calc')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100" data-tab="calc">🧮 Calculadora</button>
-      <button onclick="switchAdminTab('menu')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100" data-tab="menu">🍔 Menú y Config</button>
+      <button onclick="switchAdminTab('dash')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shrink-0" data-tab="dash">📊 Ganancias</button>
+      <button onclick="switchAdminTab('orders')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="orders">🧾 Pedidos</button>
+      <button onclick="switchAdminTab('calc')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="calc">🧮 Costos y Recetas</button>
+      <button onclick="switchAdminTab('promos')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="promos">🎁 Promos y Cupones</button>
+      <button onclick="switchAdminTab('clients')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="clients">⭐ Clientes</button>
+      <button onclick="switchAdminTab('menu')" class="admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 shrink-0" data-tab="menu">🍔 Menú y Config</button>
     </div>
-    <div id="adminContent" class="p-4 overflow-y-auto flex-1 space-y-4"></div>
+    <div id="adminContent" class="p-4 overflow-y-auto flex-1 space-y-4 max-w-4xl w-full mx-auto"></div>
   </div>
+
+  <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script>
     // ========================================================
-    // CONFIGURA AQUÍ TU URL DE IMPLEMENTACIÓN DE APPS SCRIPT
+    // PEGA AQUÍ TU URL DE IMPLEMENTACIÓN DE APPS SCRIPT (/exec)
     // ========================================================
-    const API_URL = "https://script.google.com/macros/s/AKfycbwQbRxhtRczTFN8gjwVC12S6coAkehFDNohlVDhCJPvVYh52NlLKPSyYSkFoVDwV3E/exec";
+    const API_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
 
     let state = {
       menu: [], promos: [], config: {},
-      category: 'Todas', cart: [],
-      selectedProduct: null, selectedSalsa: '', removedIngs: [], selectedExtras: [],
+      category: 'Todas',
+      cart: [],
+      clientTab: 'menu',
+      ordersSubTab: 'pending',
+      customerOrders: [],
+      selectedProduct: null, pmQty: 1, selectedSalsa: '', removedIngs: [], selectedExtras: [],
       deliveryType: 'domicilio', appliedCoupon: null,
-      customer: null, adminPin: '', adminData: null,
+      customer: null,
+      adminPin: '', adminData: null, adminTab: 'dash',
+      adminDashPeriod: 'today',
+      adminOrderFilter: 'activos',
       editingMenuId: null, editorExtras: [],
-      calcIngs: [{ nombre: 'Alitas / Carne', costo: 45 }, { nombre: 'Salsa y aceite', costo: 12 }]
+      calcIngs: [
+        { nombre: 'Alitas (porción)', costoPaq: 95, cantPaq: 1000, cantUso: 400, costo: 38 },
+        { nombre: 'Salsa y aceite', costoPaq: 0, cantPaq: 0, cantUso: 0, costo: 14 }
+      ]
     };
 
-    // Acceso oculto: 5 toques rápidos al logo
+    // Acceso oculto propietario: 5 toques rápidos al logo
     let logoTaps = 0, tapTimer = null;
     document.getElementById('brandLogo').addEventListener('click', () => {
       logoTaps++;
@@ -240,6 +375,14 @@
         openModal('pinModal');
       }
     });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
 
     async function apiGet(params) {
       if (API_URL.includes("PEGA_AQUI")) throw new Error("Falta pegar tu URL de Google Apps Script en index.html");
@@ -257,7 +400,11 @@
       return res.json();
     }
 
+    // ========================================================
+    // INICIALIZACIÓN Y NAVEGACIÓN DEL CLIENTE
+    // ========================================================
     async function init() {
+      loadLocalStorage();
       try {
         const data = await apiGet({ action: 'init' });
         if (!data.ok) throw new Error(data.error);
@@ -267,24 +414,86 @@
         renderPromosBanner();
         renderCategories();
         renderMenu();
+        updateProfileRules();
+        updateCartBadges();
+
         const savedTel = localStorage.getItem('brasa_tel');
-        if (savedTel) {
-          document.getElementById('rewardsPhoneInput').value = savedTel;
-          document.getElementById('coPhone').value = savedTel;
-          lookupCustomer(true);
+        if (savedTel && savedTel.length === 10) {
+          await loadCustomerOrders(false);
         }
       } catch (err) {
         document.getElementById('menuGrid').innerHTML = `<div class="col-span-full bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-sm">${err.message}</div>`;
       }
     }
 
+    function loadLocalStorage() {
+      try {
+        const savedCart = JSON.parse(localStorage.getItem('brasa_cart') || '[]');
+        if (Array.isArray(savedCart)) state.cart = savedCart;
+      } catch (e) {}
+      const tel = localStorage.getItem('brasa_tel') || '';
+      const name = localStorage.getItem('brasa_name') || '';
+      const addr = localStorage.getItem('brasa_addr') || '';
+      ['coPhone', 'ordersPhoneInput', 'profPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = tel; });
+      ['coName', 'profName'].forEach(id => { const el = document.getElementById(id); if (el) el.value = name; });
+      ['coAddress', 'profAddress'].forEach(id => { const el = document.getElementById(id); if (el) el.value = addr; });
+    }
+
+    function saveCartLocal() {
+      localStorage.setItem('brasa_cart', JSON.stringify(state.cart));
+      updateCartBadges();
+    }
+
+    function saveProfileLocal() {
+      const name = document.getElementById('coName').value.trim();
+      const tel = document.getElementById('coPhone').value.replace(/\D/g, '').slice(-10);
+      const addr = document.getElementById('coAddress').value.trim();
+      if (name) { localStorage.setItem('brasa_name', name); document.getElementById('profName').value = name; }
+      if (tel.length === 10) {
+        localStorage.setItem('brasa_tel', tel);
+        document.getElementById('profPhone').value = tel;
+        document.getElementById('ordersPhoneInput').value = tel;
+      }
+      if (addr) { localStorage.setItem('brasa_addr', addr); document.getElementById('profAddress').value = addr; }
+    }
+
+    function switchClientTab(tab) {
+      state.clientTab = tab;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn relative flex flex-col items-center gap-0.5 ${active ? 'text-orange-600 font-extrabold' : 'text-slate-400 font-bold'}`;
+      });
+
+      if (tab === 'cart') renderCartView();
+      if (tab === 'orders') loadCustomerOrders(false);
+      if (tab === 'profile') renderProfileCard();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function updateCartBadges() {
+      const totalQty = state.cart.reduce((a, b) => a + (b.qty || 1), 0);
+      const badge = document.getElementById('navCartBadge');
+      if (totalQty > 0) {
+        badge.textContent = totalQty;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ========================================================
+    // MENÚ Y PERSONALIZACIÓN
+    // ========================================================
     function renderPromosBanner() {
       const wrap = document.getElementById('promoBannerWrap');
       const list = document.getElementById('promoBannerList');
       if (!state.promos.length) return wrap.classList.add('hidden');
       wrap.classList.remove('hidden');
       list.innerHTML = state.promos.map(p => `
-        <div class="shrink-0 bg-gradient-to-r from-orange-600 to-amber-500 text-white rounded-2xl px-4 py-2.5 min-w-[230px]">
+        <div class="shrink-0 bg-gradient-to-r from-orange-600 to-amber-500 text-white rounded-2xl px-4 py-2.5 min-w-[235px] shadow-sm">
           <p class="font-extrabold text-xs">🔥 ${p.titulo}</p>
           <p class="text-[11px] opacity-90">${p.descripcion}</p>
         </div>
@@ -307,7 +516,7 @@
         (state.category === 'Todas' || m.categoria === state.category) &&
         (m.nombre.toLowerCase().includes(q) || m.descripcion.toLowerCase().includes(q))
       );
-      document.getElementById('menuGrid').innerHTML = items.map(m => `
+      document.getElementById('menuGrid').innerHTML = items.length ? items.map(m => `
         <div onclick="${m.disponible ? `openProduct('${m.id}')` : ''}"
           class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex sm:flex-col shadow-sm ${m.disponible ? 'active:scale-[0.98] cursor-pointer' : 'opacity-50'} transition">
           <img src="${m.imagen || 'https://via.placeholder.com/300x200?text=Sin+foto'}" class="w-28 h-28 sm:w-full sm:h-40 object-cover shrink-0 bg-slate-100" />
@@ -325,22 +534,23 @@
             </div>
           </div>
         </div>
-      `).join('');
+      `).join('') : '<div class="col-span-full text-center py-10 text-slate-400 text-sm">No se encontraron platillos.</div>';
     }
 
-    // PERSONALIZACIÓN DE PRODUCTO
     function openProduct(id) {
       const p = state.menu.find(x => x.id === id);
       if (!p) return;
       state.selectedProduct = p;
+      state.pmQty = 1;
       state.selectedSalsa = p.salsas[0] || '';
       state.removedIngs = [];
       state.selectedExtras = [];
-      document.getElementById('pmImg').src = p.imagen;
+      document.getElementById('pmImg').src = p.imagen || 'https://via.placeholder.com/400x250?text=Brasa+%26+Alitas';
       document.getElementById('pmName').textContent = p.nombre;
       document.getElementById('pmPrice').textContent = '$' + p.precio;
       document.getElementById('pmDesc').textContent = p.descripcion;
       document.getElementById('pmNotes').value = '';
+      document.getElementById('pmQtyLabel').textContent = '1';
 
       const sWrap = document.getElementById('pmSalsasWrap');
       if (p.salsas.length) { sWrap.classList.remove('hidden'); renderSalsas(); } else sWrap.classList.add('hidden');
@@ -361,6 +571,12 @@
 
       updatePmTotal();
       openModal('productModal');
+    }
+
+    function changePmQty(d) {
+      state.pmQty = Math.max(1, state.pmQty + d);
+      document.getElementById('pmQtyLabel').textContent = state.pmQty;
+      updatePmTotal();
     }
 
     function renderSalsas() {
@@ -392,7 +608,7 @@
 
     function updatePmTotal() {
       const extraSum = state.selectedExtras.reduce((a, b) => a + Number(b.precio), 0);
-      document.getElementById('pmBtnTotal').textContent = '$' + (state.selectedProduct.precio + extraSum);
+      document.getElementById('pmBtnTotal').textContent = '$' + ((state.selectedProduct.precio + extraSum) * state.pmQty);
     }
 
     function addToCart() {
@@ -400,111 +616,83 @@
       const extraSum = state.selectedExtras.reduce((a, b) => a + Number(b.precio), 0);
       state.cart.push({
         id: p.id, nombre: p.nombre, categoria: p.categoria,
+        qty: state.pmQty,
         precioUnit: p.precio + extraSum, costoUnit: p.costo,
         salsa: state.selectedSalsa, sin: [...state.removedIngs],
         extras: state.selectedExtras.map(e => e.nombre),
         notas: document.getElementById('pmNotes').value.trim()
       });
       closeModal('productModal');
-      updateCartBar();
+      saveCartLocal();
+      showToast(`Agregado: ${state.pmQty}x ${p.nombre}`);
     }
 
-    function updateCartBar() {
-      const bar = document.getElementById('cartBar');
-      if (!state.cart.length) return bar.classList.add('hidden');
-      bar.classList.remove('hidden');
-      document.getElementById('cartCount').textContent = state.cart.length;
-      const sub = state.cart.reduce((a, b) => a + b.precioUnit, 0);
-      document.getElementById('cartTotalBar').textContent = '$' + sub;
-    }
-
-    // RECOMPENSAS Y PUNTOS
-    function openRewardsModal() { openModal('rewardsModal'); }
-
-    async function lookupCustomer(silent = false) {
-      const tel = document.getElementById('rewardsPhoneInput').value.replace(/\D/g, '');
-      if (tel.length < 10) { if (!silent) alert('Ingresa 10 dígitos'); return; }
-      localStorage.setItem('brasa_tel', tel);
-      document.getElementById('coPhone').value = tel;
-      const res = await apiGet({ action: 'customer', tel });
-      if (res.ok) {
-        state.customer = res.cliente;
-        document.getElementById('headerPointsLabel').textContent = `${res.cliente.puntos_actuales} pts`;
-        document.getElementById('rewardsCard').classList.remove('hidden');
-        document.getElementById('rcName').textContent = res.cliente.nombre || 'Cliente Nuevo';
-        document.getElementById('rcCompras').textContent = `${res.cliente.compras_totales} compras`;
-        document.getElementById('rcPuntos').textContent = res.cliente.puntos_actuales;
-        const val = res.cliente.puntos_actuales * (state.config.valor_punto_mxn || 1);
-        document.getElementById('rcEquiv').textContent = `Equivalen a $${val} MXN en descuentos o compras gratis.`;
-        const meta = state.config.compras_para_bono || 5;
-        const faltan = meta - (res.cliente.compras_totales % meta);
-        document.getElementById('rcBonoInfo').textContent = `Te faltan ${faltan} compra(s) para ganar +${state.config.puntos_bono || 50} puntos de bono.`;
-        updateCheckoutPointsUI();
-      }
-    }
-
-    async function syncCustomerFromCheckout() {
-      const tel = document.getElementById('coPhone').value.replace(/\D/g, '');
-      if (tel.length === 10) {
-        document.getElementById('rewardsPhoneInput').value = tel;
-        await lookupCustomer(true);
-        renderCartSummary();
-      }
-    }
-
-    function updateCheckoutPointsUI() {
-      const box = document.getElementById('usePointsBox');
-      if (state.customer && state.customer.puntos_actuales > 0) {
-        box.classList.remove('hidden');
-        document.getElementById('coAvailPts').textContent = state.customer.puntos_actuales;
-        document.getElementById('coAvailMxn').textContent = state.customer.puntos_actuales * (state.config.valor_punto_mxn || 1);
-      } else {
-        box.classList.add('hidden');
-        document.getElementById('usePointsToggle').checked = false;
-      }
-    }
-
+    // ========================================================
     // CARRITO Y CHECKOUT
-    function openCartModal() {
-      renderCartItems();
-      updateCheckoutPointsUI();
-      renderCartSummary();
-      openModal('cartModal');
-    }
+    // ========================================================
+    function renderCartView() {
+      const empty = !state.cart.length;
+      document.getElementById('cartEmptyState').classList.toggle('hidden', !empty);
+      document.getElementById('cartContentWrap').classList.toggle('hidden', empty);
+      document.getElementById('btnClearCart').classList.toggle('hidden', empty);
+      if (empty) return;
 
-    function renderCartItems() {
       document.getElementById('cartItemsList').innerHTML = state.cart.map((it, i) => `
-        <div class="flex justify-between items-start border border-slate-200 rounded-xl p-2.5 text-xs">
-          <div>
-            <p class="font-bold text-sm">${it.nombre}</p>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex justify-between items-start gap-2 text-xs shadow-sm">
+          <div class="space-y-0.5">
+            <p class="font-extrabold text-sm">${it.nombre}</p>
             ${it.salsa ? `<p class="text-slate-500">Salsa: ${it.salsa}</p>` : ''}
-            ${it.sin.length ? `<p class="text-red-500">Sin: ${it.sin.join(', ')}</p>` : ''}
-            ${it.extras.length ? `<p class="text-emerald-600">+ ${it.extras.join(', ')}</p>` : ''}
+            ${it.sin && it.sin.length ? `<p class="text-red-500">Sin: ${it.sin.join(', ')}</p>` : ''}
+            ${it.extras && it.extras.length ? `<p class="text-emerald-600">+ ${it.extras.join(', ')}</p>` : ''}
             ${it.notas ? `<p class="italic text-slate-400">"${it.notas}"</p>` : ''}
+            <p class="font-extrabold text-orange-600 pt-1">$${it.precioUnit * (it.qty || 1)} <span class="text-[10px] text-slate-400 font-normal">($${it.precioUnit} c/u)</span></p>
           </div>
-          <div class="text-right">
-            <p class="font-extrabold text-sm">$${it.precioUnit}</p>
-            <button onclick="state.cart.splice(${i},1);updateCartBar();state.cart.length?openCartModal():closeModal('cartModal')" class="text-red-500 text-[11px] font-bold mt-1">Quitar</button>
+          <div class="flex flex-col items-end gap-2 shrink-0">
+            <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden">
+              <button onclick="updateCartItemQty(${i}, -1)" class="px-2.5 py-1 bg-slate-50 font-black">−</button>
+              <span class="px-2.5 font-extrabold">${it.qty || 1}</span>
+              <button onclick="updateCartItemQty(${i}, 1)" class="px-2.5 py-1 bg-slate-50 font-black">+</button>
+            </div>
+            <button onclick="state.cart.splice(${i},1);saveCartLocal();renderCartView()" class="text-red-500 text-[11px] font-bold">Eliminar</button>
           </div>
         </div>
       `).join('');
+
+      updateCheckoutPointsUI();
+      renderCartSummary();
+    }
+
+    function updateCartItemQty(i, delta) {
+      const next = (state.cart[i].qty || 1) + delta;
+      if (next <= 0) state.cart.splice(i, 1);
+      else state.cart[i].qty = next;
+      saveCartLocal();
+      renderCartView();
+    }
+
+    function clearCart() {
+      if (!confirm('¿Vaciar todo el carrito?')) return;
+      state.cart = [];
+      state.appliedCoupon = null;
+      saveCartLocal();
+      renderCartView();
     }
 
     function setDelivery(type) {
       state.deliveryType = type;
       document.getElementById('coAddress').classList.toggle('hidden', type === 'recoger');
       document.getElementById('btnDomicilio').className = type === 'domicilio'
-        ? 'py-2 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700'
-        : 'py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600';
+        ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700'
+        : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600';
       document.getElementById('btnRecoger').className = type === 'recoger'
-        ? 'py-2 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700'
-        : 'py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600';
+        ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-orange-500 bg-orange-50 text-orange-700'
+        : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600';
       renderCartSummary();
     }
 
     async function applyCoupon() {
       const code = document.getElementById('couponInput').value.trim();
-      const sub = state.cart.reduce((a, b) => a + b.precioUnit, 0);
+      const sub = state.cart.reduce((a, b) => a + b.precioUnit * (b.qty || 1), 0);
       const res = await apiGet({ action: 'coupon', code, subtotal: sub });
       const msg = document.getElementById('couponMsg');
       if (res.ok) {
@@ -520,13 +708,13 @@
     }
 
     function calcTotals() {
-      const subtotal = state.cart.reduce((a, b) => a + b.precioUnit, 0);
-      const costoTotal = state.cart.reduce((a, b) => a + b.costoUnit, 0);
+      const subtotal = state.cart.reduce((a, b) => a + b.precioUnit * (b.qty || 1), 0);
+      const costoTotal = state.cart.reduce((a, b) => a + b.costoUnit * (b.qty || 1), 0);
 
       let descPromo = 0;
       state.promos.forEach(p => {
         const eligible = state.cart.filter(i => p.categoria === 'Todas' || i.categoria === p.categoria);
-        const sumElig = eligible.reduce((a, b) => a + b.precioUnit, 0);
+        const sumElig = eligible.reduce((a, b) => a + b.precioUnit * (b.qty || 1), 0);
         if (sumElig > 0) {
           if (p.tipo === 'porcentaje') descPromo += Math.round((sumElig * p.valor) / 100);
           else if (p.tipo === 'fijo') descPromo += Math.min(sumElig, p.valor);
@@ -541,7 +729,7 @@
         const valPt = state.config.valor_punto_mxn || 1;
         const maxCanje = Math.max(0, subtotal - descPromo - descCupon + envio);
         descPuntos = Math.min(maxCanje, state.customer.puntos_actuales * valPt);
-        puntosUsados = Math.ceil(descPuntos / valPt);
+        puntosUsados = valPt > 0 ? Math.ceil(descPuntos / valPt) : 0;
       }
 
       const total = Math.max(0, subtotal - descPromo - descCupon - descPuntos + envio);
@@ -556,19 +744,20 @@
         ${t.descCupon ? `<div class="flex justify-between text-emerald-600 font-semibold"><span>Cupón (${state.appliedCoupon.codigo})</span><span>-$${t.descCupon}</span></div>` : ''}
         ${t.descPuntos ? `<div class="flex justify-between text-amber-600 font-semibold"><span>Canje de puntos (${t.puntosUsados} pts)</span><span>-$${t.descPuntos}</span></div>` : ''}
         <div class="flex justify-between text-slate-600"><span>Envío</span><span>${t.envio ? '$' + t.envio : 'Gratis'}</span></div>
-        <div class="flex justify-between font-extrabold text-base pt-2 border-t"><span>Total a pagar</span><span>$${t.total}</span></div>
+        <div class="flex justify-between font-black text-base pt-2 border-t"><span>Total a pagar</span><span>$${t.total} MXN</span></div>
       `;
     }
 
     async function submitOrder() {
       const nombre = document.getElementById('coName').value.trim();
-      const tel = document.getElementById('coPhone').value.replace(/\D/g, '');
+      const tel = document.getElementById('coPhone').value.replace(/\D/g, '').slice(-10);
       const dir = document.getElementById('coAddress').value.trim();
       if (!nombre || tel.length < 10) return alert('Ingresa tu nombre y WhatsApp de 10 dígitos');
       if (state.deliveryType === 'domicilio' && !dir) return alert('Ingresa tu dirección de entrega');
 
+      saveProfileLocal();
       const btn = document.getElementById('btnSubmitOrder');
-      btn.disabled = true; btn.textContent = 'Guardando pedido...';
+      btn.disabled = true; btn.textContent = 'Confirmando pedido...';
       const t = calcTotals();
 
       try {
@@ -584,26 +773,240 @@
 
         if (!res.ok) throw new Error(res.error);
 
-        const detalle = state.cart.map(i => `• ${i.nombre} ($${i.precioUnit})${i.salsa ? ' ['+i.salsa+']' : ''}${i.sin.length ? ' Sin: '+i.sin.join(',') : ''}`).join('\n');
+        const detalle = state.cart.map(i => `• ${i.qty||1}x ${i.nombre} ($${i.precioUnit*(i.qty||1)})${i.salsa ? ' ['+i.salsa+']' : ''}${i.sin && i.sin.length ? ' Sin: '+i.sin.join(',') : ''}`).join('\n');
         const waMsg = encodeURIComponent(
           `🔥 *NUEVO PEDIDO ${res.orderId}*\n👤 ${nombre} (${tel})\n📍 ${state.deliveryType === 'domicilio' ? dir : 'Recoger en local'}\n\n${detalle}\n\n💰 *Total: $${res.total} MXN*\n⭐ Puntos ganados: +${res.puntosGanados}`
         );
 
         alert(`¡Pedido ${res.orderId} confirmado!\nGanaste +${res.puntosGanados} puntos.${res.ganoBono ? ' ¡Incluye BONO por compras acumuladas!' : ''}\nSaldo actual: ${res.nuevoSaldoPuntos} pts.`);
-        state.cart = []; state.appliedCoupon = null;
-        updateCartBar(); closeModal('cartModal');
-        lookupCustomer(true);
+
+        state.cart = [];
+        state.appliedCoupon = null;
+        saveCartLocal();
+        await loadCustomerOrders(false);
+        switchClientTab('orders');
+        setOrdersSubTab('pending');
+
         if (state.config.whatsapp) window.open(`https://wa.me/${state.config.whatsapp}?text=${waMsg}`, '_blank');
       } catch (err) {
         alert('Error al guardar: ' + err.message);
       } finally {
-        btn.disabled = false; btn.textContent = 'Confirmar y enviar por WhatsApp';
+        btn.disabled = false; btn.textContent = 'Confirmar pedido y enviar por WhatsApp';
       }
     }
 
-    // ==========================================
-    // PANEL ADMINISTRADOR OCULTO
-    // ==========================================
+    // ========================================================
+    // MIS ÓRDENES (PENDIENTES E HISTORIAL) Y PERFIL
+    // ========================================================
+    async function syncCustomerFromCheckout() {
+      saveProfileLocal();
+      const tel = document.getElementById('coPhone').value.replace(/\D/g, '').slice(-10);
+      if (tel.length === 10) {
+        await loadCustomerOrders(false);
+        updateCheckoutPointsUI();
+        renderCartSummary();
+      }
+    }
+
+    async function lookupFromOrders() {
+      const tel = document.getElementById('ordersPhoneInput').value.replace(/\D/g, '').slice(-10);
+      if (tel.length < 10) return alert('Ingresa 10 dígitos');
+      localStorage.setItem('brasa_tel', tel);
+      document.getElementById('coPhone').value = tel;
+      document.getElementById('profPhone').value = tel;
+      await loadCustomerOrders(true);
+    }
+
+    async function lookupFromProfile() {
+      const tel = document.getElementById('profPhone').value.replace(/\D/g, '').slice(-10);
+      if (tel.length < 10) return alert('Ingresa 10 dígitos');
+      localStorage.setItem('brasa_tel', tel);
+      document.getElementById('coPhone').value = tel;
+      document.getElementById('ordersPhoneInput').value = tel;
+      await loadCustomerOrders(true);
+      showToast('Cuenta sincronizada');
+    }
+
+    function saveFullProfile() {
+      const tel = document.getElementById('profPhone').value.replace(/\D/g, '').slice(-10);
+      const name = document.getElementById('profName').value.trim();
+      const addr = document.getElementById('profAddress').value.trim();
+      if (tel.length === 10) {
+        localStorage.setItem('brasa_tel', tel);
+        document.getElementById('coPhone').value = tel;
+        document.getElementById('ordersPhoneInput').value = tel;
+      }
+      localStorage.setItem('brasa_name', name);
+      localStorage.setItem('brasa_addr', addr);
+      document.getElementById('coName').value = name;
+      document.getElementById('coAddress').value = addr;
+      renderProfileCard();
+      showToast('Datos guardados en tu celular');
+    }
+
+    async function loadCustomerOrders(showFeedback = false) {
+      const tel = localStorage.getItem('brasa_tel') || '';
+      if (tel.length < 10) {
+        document.getElementById('ordersPhoneGate').classList.remove('hidden');
+        document.getElementById('ordersSubTabsWrap').classList.add('hidden');
+        return;
+      }
+      try {
+        const res = await apiGet({ action: 'customerOrders', tel });
+        if (!res.ok) return;
+        state.customerOrders = res.orders || [];
+        state.customer = res.cliente;
+        document.getElementById('ordersPhoneGate').classList.add('hidden');
+        document.getElementById('ordersSubTabsWrap').classList.remove('hidden');
+        document.getElementById('headerPointsLabel').textContent = `${state.customer.puntos_actuales} pts`;
+
+        const pendingCount = state.customerOrders.filter(o => !['Finalizado', 'Cancelado'].includes(o.estado)).length;
+        const navBadge = document.getElementById('navOrdersBadge');
+        if (pendingCount > 0) { navBadge.textContent = pendingCount; navBadge.classList.remove('hidden'); }
+        else navBadge.classList.add('hidden');
+
+        renderCustomerOrders();
+        renderProfileCard();
+        updateCheckoutPointsUI();
+        if (showFeedback) showToast('Órdenes actualizadas');
+      } catch (e) {}
+    }
+
+    function setOrdersSubTab(tab) {
+      state.ordersSubTab = tab;
+      document.getElementById('subTabPending').className = tab === 'pending'
+        ? 'py-2 rounded-lg text-xs font-extrabold bg-white shadow-sm text-slate-900'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+      document.getElementById('subTabHistory').className = tab === 'history'
+        ? 'py-2 rounded-lg text-xs font-extrabold bg-white shadow-sm text-slate-900'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+      renderCustomerOrders();
+    }
+
+    function renderCustomerOrders() {
+      const pending = state.customerOrders.filter(o => !['Finalizado', 'Cancelado'].includes(o.estado));
+      const history = state.customerOrders.filter(o => ['Finalizado', 'Cancelado'].includes(o.estado));
+      document.getElementById('pendingCountBadge').textContent = pending.length;
+      document.getElementById('historyCountBadge').textContent = history.length;
+
+      const list = state.ordersSubTab === 'pending' ? pending : history;
+      const steps = ['Pendiente', 'Preparando', 'En camino', 'Finalizado'];
+
+      document.getElementById('customerOrdersList').innerHTML = list.length ? list.map((o, idx) => {
+        const stepIdx = steps.indexOf(o.estado);
+        const pct = stepIdx >= 0 ? Math.round(((stepIdx + 1) / steps.length) * 100) : 0;
+        const statusColor = o.estado === 'Cancelado' ? 'bg-red-100 text-red-700'
+          : o.estado === 'Finalizado' ? 'bg-emerald-100 text-emerald-700'
+          : 'bg-orange-100 text-orange-800';
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3 text-xs">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="font-black text-sm">${o.id}</p>
+                <p class="text-[11px] text-slate-400">${o.fecha}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full font-extrabold text-[11px] ${statusColor}">${o.estado}</span>
+            </div>
+
+            ${o.estado !== 'Cancelado' ? `
+              <div class="space-y-1">
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${o.estado==='Finalizado'?'bg-emerald-500':'bg-orange-500'} transition-all" style="width:${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 font-semibold">
+                  <span>Recibido</span><span>Cocinando</span><span>En camino</span><span>Entregado</span>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="bg-slate-50 rounded-xl p-2.5 space-y-1">
+              ${(o.items || []).map(it => `
+                <div class="flex justify-between">
+                  <span class="font-semibold">${it.qty || 1}x ${it.nombre} ${it.salsa ? `<span class="text-slate-400">(${it.salsa})</span>` : ''}</span>
+                  <span class="font-bold">$${(it.precioUnit || 0) * (it.qty || 1)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-between items-center pt-1 border-t border-slate-100">
+              <div>
+                <p class="font-black text-sm">Total: $${o.total} MXN</p>
+                <p class="text-[11px] text-amber-600 font-bold">⭐ +${o.puntos_ganados} pts ganados</p>
+              </div>
+              <div class="flex gap-1.5">
+                ${o.estado === 'Pendiente' ? `<button onclick="cancelMyOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-bold">Cancelar</button>` : ''}
+                <button onclick="reorderItems('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold">🔁 Volver a pedir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') : `
+        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400 text-xs">
+          ${state.ordersSubTab === 'pending' ? 'No tienes órdenes pendientes en este momento.' : 'Aún no tienes órdenes finalizadas.'}
+        </div>
+      `;
+    }
+
+    async function cancelMyOrder(id) {
+      if (!confirm('¿Seguro que quieres cancelar este pedido?')) return;
+      const tel = localStorage.getItem('brasa_tel') || '';
+      const res = await apiPost({ action: 'cancelOrderByCustomer', id, tel });
+      if (!res.ok) return alert(res.error);
+      await loadCustomerOrders(false);
+      showToast('Pedido cancelado');
+    }
+
+    function reorderItems(orderId) {
+      const ord = state.customerOrders.find(o => o.id === orderId);
+      if (!ord || !ord.items || !ord.items.length) return;
+      ord.items.forEach(it => state.cart.push({ ...it, qty: it.qty || 1 }));
+      saveCartLocal();
+      switchClientTab('cart');
+      showToast('Platillos agregados al carrito');
+    }
+
+    function updateCheckoutPointsUI() {
+      const box = document.getElementById('usePointsBox');
+      if (state.customer && state.customer.puntos_actuales > 0) {
+        box.classList.remove('hidden');
+        document.getElementById('coAvailPts').textContent = state.customer.puntos_actuales;
+        document.getElementById('coAvailMxn').textContent = state.customer.puntos_actuales * (state.config.valor_punto_mxn || 1);
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('usePointsToggle').checked = false;
+      }
+    }
+
+    function renderProfileCard() {
+      const c = state.customer || { nombre: localStorage.getItem('brasa_name') || 'Invitado', compras_totales: 0, puntos_actuales: 0 };
+      const valPt = state.config.valor_punto_mxn || 1;
+      const meta = state.config.compras_para_bono || 5;
+      const bono = state.config.puntos_bono || 50;
+      const progreso = c.compras_totales % meta;
+      const faltan = meta - progreso;
+
+      document.getElementById('profCardName').textContent = c.nombre || localStorage.getItem('brasa_name') || 'Cliente Brasa';
+      document.getElementById('profCardCompras').textContent = `${c.compras_totales} compras`;
+      document.getElementById('profCardPoints').textContent = c.puntos_actuales;
+      document.getElementById('profCardEquiv').textContent = `Equivalen a $${c.puntos_actuales * valPt} MXN en descuentos o pedidos gratis.`;
+      document.getElementById('profBonoProgressText').textContent = `${progreso} / ${meta} compras`;
+      document.getElementById('profBonoBar').style.width = `${Math.round((progreso / meta) * 100)}%`;
+      document.getElementById('profBonoHint').textContent = `Te faltan ${faltan} compra(s) para recibir un bono automático de +${bono} puntos.`;
+    }
+
+    function updateProfileRules() {
+      const p10 = state.config.puntos_por_10_pesos || 1;
+      const vp = state.config.valor_punto_mxn || 1;
+      const meta = state.config.compras_para_bono || 5;
+      const bono = state.config.puntos_bono || 50;
+      document.getElementById('profRulesText').textContent =
+        `Ganas ${p10} punto(s) por cada $10 MXN de compra. Cada punto vale $${vp} MXN en tu carrito (puedes pagar total o parcialmente con puntos). Además, cada ${meta} compras recibes +${bono} puntos de regalo.`;
+    }
+
+    // ========================================================
+    // PANEL DE PROPIETARIO (ADMIN COMPLETO)
+    // ========================================================
     async function loginAdmin() {
       state.adminPin = document.getElementById('adminPinInput').value.trim();
       const ok = await loadAdminData();
@@ -617,68 +1020,295 @@
       return true;
     }
 
+    async function refreshAdminCurrentTab() {
+      if (await loadAdminData()) {
+        switchAdminTab(state.adminTab);
+        showToast('Panel actualizado');
+      }
+    }
+
     function switchAdminTab(tab) {
+      state.adminTab = tab;
       document.querySelectorAll('.admin-tab').forEach(b => {
         b.className = b.dataset.tab === tab
-          ? 'admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white'
-          : 'admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700';
+          ? 'admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shrink-0'
+          : 'admin-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 shrink-0';
       });
       if (tab === 'dash') renderAdminDash();
       if (tab === 'orders') renderAdminOrders();
+      if (tab === 'calc') renderAdminCalc();
       if (tab === 'promos') renderAdminPromos();
       if (tab === 'clients') renderAdminClients();
-      if (tab === 'calc') renderAdminCalc();
       if (tab === 'menu') renderAdminMenu();
     }
 
+    // 1. DASHBOARD DE GANANCIAS COMPLETO
     function renderAdminDash() {
-      const peds = state.adminData.pedidos.filter(p => p.estado !== 'Cancelado');
-      const today = new Date().toISOString().slice(0, 10);
-      const todayPeds = peds.filter(p => String(p.fecha).startsWith(today));
+      const allValid = state.adminData.pedidos.filter(p => p.estado !== 'Cancelado');
+      const now = new Date();
+      const todayStr = now.toISOString().slice(0, 10);
+      const weekAgo = new Date(now.getTime() - 7 * 86400000);
+      const monthPrefix = todayStr.slice(0, 7);
+
+      const filtered = allValid.filter(p => {
+        const f = String(p.fecha || '');
+        if (state.adminDashPeriod === 'today') return f.startsWith(todayStr);
+        if (state.adminDashPeriod === 'week') return new Date(f.replace(' ', 'T')) >= weekAgo;
+        if (state.adminDashPeriod === 'month') return f.startsWith(monthPrefix);
+        return true;
+      });
 
       const sum = (arr, k) => arr.reduce((a, b) => a + Number(b[k] || 0), 0);
-      const ventasHoy = sum(todayPeds, 'total'), ganHoy = sum(todayPeds, 'ganancia_bruta');
-      const ventasTot = sum(peds, 'total'), ganTot = sum(peds, 'ganancia_bruta');
-      const activos = peds.filter(p => !['Finalizado', 'Cancelado'].includes(p.estado)).length;
+      const ventas = sum(filtered, 'total');
+      const costos = sum(filtered, 'costo_total');
+      const bruta = sum(filtered, 'ganancia_bruta');
+      const opPerOrder = Number(state.adminData.config.gasto_operativo_pedido || 15);
+      const neta = bruta - (filtered.length * opPerOrder);
+      const ticketProm = filtered.length ? Math.round(ventas / filtered.length) : 0;
+
+      const activos = state.adminData.pedidos.filter(p => !['Finalizado', 'Cancelado'].includes(p.estado)).length;
+      const finalizados = state.adminData.pedidos.filter(p => p.estado === 'Finalizado').length;
+
+      // Top platillos vendidos
+      const prodCount = {};
+      filtered.forEach(p => {
+        (p.items || []).forEach(it => {
+          const n = it.nombre || 'Platillo';
+          prodCount[n] = (prodCount[n] || 0) + (it.qty || 1);
+        });
+      });
+      const topProds = Object.entries(prodCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxTop = topProds.length ? topProds[0][1] : 1;
 
       document.getElementById('adminContent').innerHTML = `
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-xs text-slate-500">Ventas Hoy</p><p class="text-2xl font-black text-slate-900">$${ventasHoy}</p></div>
-          <div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-xs text-slate-500">Ganancia Bruta Hoy</p><p class="text-2xl font-black text-emerald-600">$${ganHoy}</p></div>
-          <div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-xs text-slate-500">Ventas Históricas</p><p class="text-2xl font-black">$${ventasTot}</p></div>
-          <div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-xs text-slate-500">Ganancia Histórica</p><p class="text-2xl font-black text-emerald-600">$${ganTot}</p></div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          ${[['today','Hoy'],['week','Últimos 7 días'],['month','Este mes'],['all','Histórico']].map(([k, lbl]) => `
+            <button onclick="state.adminDashPeriod='${k}';renderAdminDash()"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminDashPeriod===k ? 'bg-orange-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${lbl}</button>
+          `).join('')}
         </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm flex justify-between items-center">
-          <div><p class="text-xs text-slate-500">Pedidos Activos</p><p class="text-xl font-black text-orange-600">${activos}</p></div>
-          <div><p class="text-xs text-slate-500">Clientes en Club Puntos</p><p class="text-xl font-black">${state.adminData.clientes.length}</p></div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Ventas</p><p class="text-2xl font-black">$${ventas}</p></div>
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Costo Insumos</p><p class="text-2xl font-black text-slate-600">$${costos}</p></div>
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Ganancia Bruta</p><p class="text-2xl font-black text-amber-600">$${bruta}</p></div>
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Ganancia Neta Est.</p><p class="text-2xl font-black ${neta>=0?'text-emerald-600':'text-red-600'}">$${neta}</p></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-white p-3 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Activos ahora</p><p class="text-xl font-black text-orange-600">${activos}</p></div>
+          <div class="bg-white p-3 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Finalizados</p><p class="text-xl font-black text-emerald-600">${finalizados}</p></div>
+          <div class="bg-white p-3 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Ticket Prom.</p><p class="text-xl font-black">$${ticketProm}</p></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5 text-xs">
+          <h3 class="font-extrabold text-sm">🏆 Platillos más vendidos (periodo)</h3>
+          ${topProds.length ? topProds.map(([name, qty]) => `
+            <div class="space-y-1">
+              <div class="flex justify-between font-bold"><span>${name}</span><span>${qty} pzas</span></div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-orange-500 rounded-full" style="width:${Math.round((qty/maxTop)*100)}%"></div>
+              </div>
+            </div>
+          `).join('') : '<p class="text-slate-400">Sin ventas en este periodo.</p>'}
         </div>
       `;
     }
 
+    // 2. GESTIÓN DE PEDIDOS CON FILTROS Y DETALLE DE COCINA
     function renderAdminOrders() {
-      const peds = state.adminData.pedidos;
-      document.getElementById('adminContent').innerHTML = peds.length ? peds.map(p => `
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2 text-xs">
-          <div class="flex justify-between items-center">
-            <span class="font-extrabold text-sm">${p.id} · ${p.cliente_nombre}</span>
-            <span class="px-2 py-0.5 rounded-full font-bold bg-orange-100 text-orange-800">${p.estado}</span>
-          </div>
-          <p class="text-slate-500">${p.fecha} · Tel: ${p.cliente_tel} · ${p.direccion}</p>
-          <p class="font-bold">Total: $${p.total} | Ganancia: $${p.ganancia_bruta} | Pts: +${p.puntos_ganados} / -${p.puntos_usados}</p>
-          <div class="flex gap-1.5 flex-wrap pt-1">
-            ${['Preparando','En camino','Finalizado','Cancelado'].map(st => `
-              <button onclick="setOrderStatus('${p.id}','${st}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">${st}</button>
-            `).join('')}
-          </div>
+      const all = state.adminData.pedidos;
+      const filtered = all.filter(p => {
+        if (state.adminOrderFilter === 'activos') return !['Finalizado', 'Cancelado'].includes(p.estado);
+        if (state.adminOrderFilter === 'finalizados') return p.estado === 'Finalizado';
+        if (state.adminOrderFilter === 'cancelados') return p.estado === 'Cancelado';
+        return true;
+      });
+
+      document.getElementById('adminContent').innerHTML = `
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          ${[['activos','🔥 Activos'],['finalizados','✅ Finalizados'],['cancelados','❌ Cancelados'],['todos','Todos']].map(([k, lbl]) => `
+            <button onclick="state.adminOrderFilter='${k}';renderAdminOrders()"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${state.adminOrderFilter===k ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${lbl}</button>
+          `).join('')}
         </div>
-      `).join('') : '<p class="text-center text-slate-400 text-sm py-8">Sin pedidos aún.</p>';
+
+        <div class="space-y-3">
+          ${filtered.length ? filtered.map(p => `
+            <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5 text-xs">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="font-black text-sm">${p.id} · ${p.cliente_nombre}</span>
+                  <p class="text-[11px] text-slate-500">${p.fecha} · <a href="https://wa.me/521${p.cliente_tel}" target="_blank" class="text-emerald-600 font-bold underline">${p.cliente_tel}</a></p>
+                  <p class="text-[11px] font-semibold text-slate-700 mt-0.5">📍 ${p.tipo_entrega === 'domicilio' ? p.direccion : 'Recoger en local'}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full font-extrabold bg-orange-100 text-orange-800">${p.estado}</span>
+              </div>
+
+              <!-- Desglose para cocina -->
+              <div class="bg-slate-50 rounded-xl p-2.5 space-y-1.5">
+                ${(p.items || []).map(it => `
+                  <div class="border-b border-slate-200/60 pb-1 last:border-0 last:pb-0">
+                    <p class="font-bold">${it.qty || 1}x ${it.nombre} ($${(it.precioUnit || 0) * (it.qty || 1)})</p>
+                    ${it.salsa ? `<p class="text-[11px] text-orange-700">Salsa: ${it.salsa}</p>` : ''}
+                    ${it.sin && it.sin.length ? `<p class="text-[11px] text-red-600">SIN: ${it.sin.join(', ')}</p>` : ''}
+                    ${it.extras && it.extras.length ? `<p class="text-[11px] text-emerald-700">EXTRAS: ${it.extras.join(', ')}</p>` : ''}
+                    ${it.notas ? `<p class="text-[11px] italic text-slate-500">Nota: "${it.notas}"</p>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="flex justify-between text-[11px] font-bold text-slate-700">
+                <span>Total: $${p.total} (Envío $${p.envio})</span>
+                <span class="text-emerald-700">Ganancia: $${p.ganancia_bruta}</span>
+              </div>
+
+              <div class="flex gap-1.5 flex-wrap pt-1">
+                ${['Pendiente','Preparando','En camino','Finalizado','Cancelado'].map(st => `
+                  <button onclick="setOrderStatus('${p.id}','${st}')"
+                    class="px-2.5 py-1.5 rounded-lg font-bold ${p.estado===st ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">${st}</button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('') : '<p class="text-center text-slate-400 text-xs py-10">No hay pedidos en esta categoría.</p>'}
+        </div>
+      `;
     }
 
     async function setOrderStatus(id, estado) {
       await apiPost({ action: 'updateOrderStatus', pin: state.adminPin, id, estado });
-      await loadAdminData(); renderAdminOrders();
+      await loadAdminData();
+      renderAdminOrders();
+      showToast(`Pedido ${id} → ${estado}`);
     }
 
+    // 3. CALCULADORA DE COSTOS AVANZADA + RECETAS GUARDADAS
+    function renderAdminCalc() {
+      const recetas = state.adminData.recetas || [];
+      document.getElementById('adminContent').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 text-xs">
+          <h3 class="font-extrabold text-sm">🧮 Calculadora de Costos y Rentabilidad</h3>
+          <input id="calcName" placeholder="Nombre del platillo (Ej. Alitas 10 pzas)" class="w-full border border-slate-200 rounded-xl p-2 select-text" />
+
+          <div class="space-y-2">
+            <p class="text-[11px] font-bold text-slate-500">Ingredientes (pon costo directo o calcula por paquete/gramaje)</p>
+            ${state.calcIngs.map((it, idx) => `
+              <div class="bg-slate-50 p-2.5 rounded-xl space-y-1.5">
+                <div class="flex gap-1.5">
+                  <input value="${it.nombre}" oninput="state.calcIngs[${idx}].nombre=this.value" placeholder="Ingrediente (ej. Alitas)" class="flex-1 bg-white border rounded-lg p-1.5 select-text" />
+                  <input type="number" value="${it.costo}" oninput="state.calcIngs[${idx}].costo=Number(this.value);updateCalcRes()" placeholder="$ Costo" class="w-24 bg-white border rounded-lg p-1.5 font-bold select-text" />
+                  <button onclick="state.calcIngs.splice(${idx},1);renderAdminCalc()" class="text-red-500 font-bold px-2">✕</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                  <input type="number" value="${it.costoPaq||''}" oninput="calcIngFromPack(${idx}, 'costoPaq', this.value)" placeholder="Precio paq $" class="bg-white border rounded p-1 select-text" />
+                  <input type="number" value="${it.cantPaq||''}" oninput="calcIngFromPack(${idx}, 'cantPaq', this.value)" placeholder="Cont. (g/ml/pz)" class="bg-white border rounded p-1 select-text" />
+                  <input type="number" value="${it.cantUso||''}" oninput="calcIngFromPack(${idx}, 'cantUso', this.value)" placeholder="Uso por orden" class="bg-white border rounded p-1 select-text" />
+                </div>
+              </div>
+            `).join('')}
+            <button onclick="state.calcIngs.push({nombre:'',costoPaq:0,cantPaq:0,cantUso:0,costo:0});renderAdminCalc()" class="text-orange-600 font-bold">+ Agregar ingrediente</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div><label class="text-[10px] font-bold text-slate-500">Empaque $</label><input id="calcEmp" type="number" value="10" oninput="updateCalcRes()" class="w-full border rounded-lg p-2 select-text" /></div>
+            <div><label class="text-[10px] font-bold text-slate-500">Gas/Luz/Op $</label><input id="calcOp" type="number" value="15" oninput="updateCalcRes()" class="w-full border rounded-lg p-2 select-text" /></div>
+            <div><label class="text-[10px] font-bold text-slate-500">Precio Venta $</label><input id="calcPrice" type="number" value="155" oninput="updateCalcRes()" class="w-full border rounded-lg p-2 font-black select-text" /></div>
+          </div>
+
+          <div id="calcSummary" class="bg-slate-900 text-white p-3.5 rounded-2xl space-y-1.5"></div>
+          <button onclick="saveCalcRecipe()" class="w-full bg-emerald-600 text-white py-2.5 rounded-xl font-bold">💾 Guardar receta en Google Sheets</button>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2 text-xs">
+          <h3 class="font-extrabold text-sm">📚 Recetas Guardadas (${recetas.length})</h3>
+          ${recetas.length ? recetas.map((r, i) => `
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl">
+              <div>
+                <p class="font-extrabold">${r.nombre}</p>
+                <p class="text-[11px] text-slate-500">Costo: $${r.costo_total} · Venta: $${r.precio_venta} · <span class="text-emerald-700 font-bold">Neta: $${r.ganancia_neta}</span></p>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="loadRecipeToCalc(${i})" class="px-2.5 py-1 rounded-lg bg-slate-200 font-bold">Cargar</button>
+                <button onclick="deleteRecipe('${r.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-bold">🗑️</button>
+              </div>
+            </div>
+          `).join('') : '<p class="text-slate-400">Aún no guardas recetas.</p>'}
+        </div>
+      `;
+      updateCalcRes();
+    }
+
+    function calcIngFromPack(idx, field, val) {
+      state.calcIngs[idx][field] = Number(val || 0);
+      const it = state.calcIngs[idx];
+      if (it.costoPaq > 0 && it.cantPaq > 0 && it.cantUso > 0) {
+        it.costo = Math.round(((it.costoPaq / it.cantPaq) * it.cantUso) * 100) / 100;
+        renderAdminCalc();
+      }
+    }
+
+    function updateCalcRes() {
+      const ingSum = state.calcIngs.reduce((a, b) => a + Number(b.costo || 0), 0);
+      const emp = Number(document.getElementById('calcEmp').value || 0);
+      const op = Number(document.getElementById('calcOp').value || 0);
+      const pv = Number(document.getElementById('calcPrice').value || 0);
+      const costoDirecto = Math.round((ingSum + emp) * 100) / 100;
+      const costoTotal = Math.round((costoDirecto + op) * 100) / 100;
+      const bruta = Math.round((pv - costoDirecto) * 100) / 100;
+      const neta = Math.round((pv - costoTotal) * 100) / 100;
+      const margen = pv > 0 ? Math.round((neta / pv) * 100) : 0;
+      const sug55 = Math.ceil(costoTotal / 0.45);
+      const sug65 = Math.ceil(costoTotal / 0.35);
+
+      document.getElementById('calcSummary').innerHTML = `
+        <div class="flex justify-between"><span>Ingredientes + empaque:</span><b>$${costoDirecto}</b></div>
+        <div class="flex justify-between"><span>Costo total (+ operativo):</span><b>$${costoTotal}</b></div>
+        <div class="flex justify-between text-amber-300"><span>Ganancia Bruta:</span><b>$${bruta}</b></div>
+        <div class="flex justify-between text-emerald-400 text-sm"><span>Ganancia Neta (${margen}%):</span><b>$${neta}</b></div>
+        <div class="pt-1.5 border-t border-white/15 text-[11px] text-slate-300">
+          Precio sugerido: <b>$${sug55}</b> (55% margen) · <b>$${sug65}</b> (65% margen)
+        </div>
+      `;
+    }
+
+    function loadRecipeToCalc(idx) {
+      const r = state.adminData.recetas[idx];
+      if (!r) return;
+      state.calcIngs = (r.ingredientes && r.ingredientes.length) ? r.ingredientes : [{ nombre: 'Insumos', costo: r.costo_total }];
+      renderAdminCalc();
+      document.getElementById('calcName').value = r.nombre;
+      document.getElementById('calcEmp').value = r.empaque;
+      document.getElementById('calcOp').value = r.operativo;
+      document.getElementById('calcPrice').value = r.precio_venta;
+      updateCalcRes();
+      showToast('Receta cargada');
+    }
+
+    async function saveCalcRecipe() {
+      const ingSum = state.calcIngs.reduce((a, b) => a + Number(b.costo || 0), 0);
+      const empaque = Number(document.getElementById('calcEmp').value || 0);
+      const operativo = Number(document.getElementById('calcOp').value || 0);
+      const precio_venta = Number(document.getElementById('calcPrice').value || 0);
+      const costo_total = Math.round((ingSum + empaque + operativo) * 100) / 100;
+      await apiPost({ action: 'saveRecipe', pin: state.adminPin, recipe: {
+        nombre: document.getElementById('calcName').value || 'Receta sin nombre',
+        ingredientes: state.calcIngs, empaque, operativo, costo_total, precio_venta,
+        ganancia_bruta: Math.round((precio_venta - (ingSum + empaque)) * 100) / 100,
+        ganancia_neta: Math.round((precio_venta - costo_total) * 100) / 100
+      }});
+      await loadAdminData();
+      renderAdminCalc();
+      showToast('Receta guardada');
+    }
+
+    async function deleteRecipe(id) {
+      if (!confirm('¿Eliminar esta receta?')) return;
+      await apiPost({ action: 'deleteRecipe', pin: state.adminPin, id });
+      await loadAdminData();
+      renderAdminCalc();
+    }
+
+    // 4. PROMOCIONES Y CUPONES
     function renderAdminPromos() {
       const { promos, cupones } = state.adminData;
       document.getElementById('adminContent').innerHTML = `
@@ -691,12 +1321,15 @@
             <input id="npValor" type="number" placeholder="Valor (ej. 15)" class="border rounded-lg p-2 select-text" />
             <input id="npCat" placeholder="Categoría (o Todas)" value="Todas" class="border rounded-lg p-2 col-span-2 select-text" />
           </div>
-          <button onclick="addPromo()" class="w-full bg-orange-600 text-white py-2 rounded-xl text-xs font-bold">Guardar Promoción</button>
+          <button onclick="addPromo()" class="w-full bg-orange-600 text-white py-2.5 rounded-xl text-xs font-bold">Guardar Promoción</button>
           <div class="space-y-1.5 pt-2">
             ${promos.map(p => `
-              <div class="flex justify-between items-center text-xs bg-slate-50 p-2 rounded-lg">
+              <div class="flex justify-between items-center text-xs bg-slate-50 p-2 rounded-lg gap-2">
                 <span><b>${p.titulo}</b> (${p.valor}${p.tipo==='porcentaje'?'%':' MXN'} · ${p.categoria})</span>
-                <button onclick="togglePromo('${p.id}')" class="px-2 py-1 rounded font-bold ${p.activa?'bg-emerald-100 text-emerald-700':'bg-slate-200'}">${p.activa?'Activa':'Pausada'}</button>
+                <div class="flex gap-1 shrink-0">
+                  <button onclick="togglePromo('${p.id}')" class="px-2 py-1 rounded font-bold ${p.activa?'bg-emerald-100 text-emerald-700':'bg-slate-200'}">${p.activa?'Activa':'Pausada'}</button>
+                  <button onclick="deletePromo('${p.id}')" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold">🗑️</button>
+                </div>
               </div>
             `).join('')}
           </div>
@@ -710,12 +1343,15 @@
             <input id="ncValor" type="number" placeholder="Valor" class="border rounded-lg p-2 select-text" />
             <input id="ncMin" type="number" placeholder="Compra mínima $" class="border rounded-lg p-2 select-text" />
           </div>
-          <button onclick="addCoupon()" class="w-full bg-slate-900 text-white py-2 rounded-xl text-xs font-bold">Crear Cupón</button>
+          <button onclick="addCoupon()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold">Crear Cupón</button>
           <div class="space-y-1.5 pt-2">
             ${cupones.map(c => `
-              <div class="flex justify-between items-center text-xs bg-slate-50 p-2 rounded-lg">
+              <div class="flex justify-between items-center text-xs bg-slate-50 p-2 rounded-lg gap-2">
                 <span><b>${c.codigo}</b> (${c.valor}${c.tipo==='porcentaje'?'%':'$'} · Min $${c.minimo_compra} · Usos: ${c.usos})</span>
-                <button onclick="toggleCoupon('${c.codigo}')" class="px-2 py-1 rounded font-bold ${c.activo?'bg-emerald-100 text-emerald-700':'bg-slate-200'}">${c.activo?'Activo':'Inactivo'}</button>
+                <div class="flex gap-1 shrink-0">
+                  <button onclick="toggleCoupon('${c.codigo}')" class="px-2 py-1 rounded font-bold ${c.activo?'bg-emerald-100 text-emerald-700':'bg-slate-200'}">${c.activo?'Activo':'Inactivo'}</button>
+                  <button onclick="deleteCoupon('${c.codigo}')" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold">🗑️</button>
+                </div>
               </div>
             `).join('')}
           </div>
@@ -732,6 +1368,7 @@
       await loadAdminData(); renderAdminPromos(); init();
     }
     async function togglePromo(id) { await apiPost({ action: 'togglePromo', pin: state.adminPin, id }); await loadAdminData(); renderAdminPromos(); init(); }
+    async function deletePromo(id) { if (!confirm('¿Eliminar promoción?')) return; await apiPost({ action: 'deletePromo', pin: state.adminPin, id }); await loadAdminData(); renderAdminPromos(); init(); }
     async function addCoupon() {
       await apiPost({ action: 'saveCoupon', pin: state.adminPin, coupon: {
         codigo: document.getElementById('ncCode').value, tipo: document.getElementById('ncTipo').value,
@@ -740,37 +1377,28 @@
       await loadAdminData(); renderAdminPromos();
     }
     async function toggleCoupon(codigo) { await apiPost({ action: 'toggleCoupon', pin: state.adminPin, codigo }); await loadAdminData(); renderAdminPromos(); }
+    async function deleteCoupon(codigo) { if (!confirm('¿Eliminar cupón?')) return; await apiPost({ action: 'deleteCoupon', pin: state.adminPin, codigo }); await loadAdminData(); renderAdminPromos(); }
 
-    // CLIENTES FRECUENTES
+    // 5. CLIENTES FRECUENTES
     function renderAdminClients(filterText = '') {
       const clientes = [...(state.adminData.clientes || [])].sort(
         (a, b) => Number(b.compras_totales || 0) - Number(a.compras_totales || 0) ||
                   Number(b.puntos_actuales || 0) - Number(a.puntos_actuales || 0)
       );
-
       const q = filterText.trim().toLowerCase();
       const filtered = clientes.filter(c =>
-        String(c.nombre || '').toLowerCase().includes(q) ||
-        String(c.telefono || '').includes(q)
+        String(c.nombre || '').toLowerCase().includes(q) || String(c.telefono || '').includes(q)
       );
-
       const totalPuntos = clientes.reduce((a, b) => a + Number(b.puntos_actuales || 0), 0);
 
       document.getElementById('adminContent').innerHTML = `
         <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm">
-            <p class="text-[11px] text-slate-500">Clientes registrados</p>
-            <p class="text-2xl font-black">${clientes.length}</p>
-          </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm">
-            <p class="text-[11px] text-slate-500">Puntos en circulación</p>
-            <p class="text-2xl font-black text-amber-600">${totalPuntos} pts</p>
-          </div>
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Clientes registrados</p><p class="text-2xl font-black">${clientes.length}</p></div>
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm"><p class="text-[11px] text-slate-500">Puntos en circulación</p><p class="text-2xl font-black text-amber-600">${totalPuntos} pts</p></div>
         </div>
 
         <input id="clientSearchInput" type="text" value="${filterText}" oninput="renderAdminClients(this.value)"
-          placeholder="Buscar por nombre o WhatsApp..."
-          class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs select-text" />
+          placeholder="Buscar por nombre o WhatsApp..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs select-text" />
 
         <div class="space-y-2.5">
           ${filtered.length ? filtered.map(c => {
@@ -790,7 +1418,6 @@
                     <p class="text-[10px] text-slate-500 mt-0.5">${c.compras_totales} compras · Hist: ${c.puntos_historicos}</p>
                   </div>
                 </div>
-
                 <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 flex-wrap">
                   <button onclick="adjustPoints('${tel}', 10)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">+10</button>
                   <button onclick="adjustPoints('${tel}', 50)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">+50</button>
@@ -800,15 +1427,12 @@
                 </div>
               </div>
             `;
-          }).join('') : '<p class="text-center text-slate-400 text-xs py-8">No hay clientes que coincidan.</p>'}
+          }).join('') : '<p class="text-center text-slate-400 text-xs py-8">No hay clientes registrados.</p>'}
         </div>
       `;
 
       const input = document.getElementById('clientSearchInput');
-      if (filterText && input) {
-        input.focus();
-        input.setSelectionRange(filterText.length, filterText.length);
-      }
+      if (filterText && input) { input.focus(); input.setSelectionRange(filterText.length, filterText.length); }
     }
 
     function adjustPointsCustom(tel) {
@@ -823,69 +1447,10 @@
       const q = document.getElementById('clientSearchInput')?.value || '';
       await loadAdminData();
       renderAdminClients(q);
+      showToast('Puntos actualizados');
     }
 
-    // CALCULADORA DE COSTOS
-    function renderAdminCalc() {
-      document.getElementById('adminContent').innerHTML = `
-        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 text-xs">
-          <h3 class="font-extrabold text-sm">🧮 Calculadora de Costos y Margen</h3>
-          <input id="calcName" placeholder="Nombre del platillo (Ej. Alitas 10 pzas)" class="w-full border rounded-lg p-2 select-text" />
-          <div id="calcIngList" class="space-y-1.5">
-            ${state.calcIngs.map((it, idx) => `
-              <div class="flex gap-2">
-                <input value="${it.nombre}" onchange="state.calcIngs[${idx}].nombre=this.value" class="flex-1 border rounded-lg p-1.5 select-text" placeholder="Ingrediente" />
-                <input type="number" value="${it.costo}" oninput="state.calcIngs[${idx}].costo=Number(this.value);updateCalcRes()" class="w-24 border rounded-lg p-1.5 select-text" placeholder="$" />
-                <button onclick="state.calcIngs.splice(${idx},1);renderAdminCalc()" class="text-red-500 font-bold px-2">✕</button>
-              </div>
-            `).join('')}
-          </div>
-          <button onclick="state.calcIngs.push({nombre:'',costo:0});renderAdminCalc()" class="text-orange-600 font-bold">+ Agregar ingrediente</button>
-          <div class="grid grid-cols-3 gap-2 pt-2">
-            <div><label class="text-[10px] text-slate-500">Empaque $</label><input id="calcEmp" type="number" value="10" oninput="updateCalcRes()" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label class="text-[10px] text-slate-500">Gas/Luz/Op $</label><input id="calcOp" type="number" value="12" oninput="updateCalcRes()" class="w-full border rounded-lg p-1.5 select-text" /></div>
-            <div><label class="text-[10px] text-slate-500">Precio Venta $</label><input id="calcPrice" type="number" value="155" oninput="updateCalcRes()" class="w-full border rounded-lg p-1.5 font-bold select-text" /></div>
-          </div>
-          <div id="calcSummary" class="bg-slate-900 text-white p-3 rounded-xl space-y-1"></div>
-          <button onclick="saveCalcRecipe()" class="w-full bg-emerald-600 text-white py-2.5 rounded-xl font-bold">Guardar receta en Google Sheets</button>
-        </div>
-      `;
-      updateCalcRes();
-    }
-
-    function updateCalcRes() {
-      const ingSum = state.calcIngs.reduce((a, b) => a + Number(b.costo || 0), 0);
-      const emp = Number(document.getElementById('calcEmp').value || 0);
-      const op = Number(document.getElementById('calcOp').value || 0);
-      const pv = Number(document.getElementById('calcPrice').value || 0);
-      const costoDirecto = ingSum + emp;
-      const costoTotal = costoDirecto + op;
-      const bruta = pv - costoDirecto;
-      const neta = pv - costoTotal;
-      const margen = pv > 0 ? Math.round((neta / pv) * 100) : 0;
-      document.getElementById('calcSummary').innerHTML = `
-        <div class="flex justify-between"><span>Costo ingredientes + empaque:</span><b>$${costoDirecto}</b></div>
-        <div class="flex justify-between"><span>Costo total (+ operativo):</span><b>$${costoTotal}</b></div>
-        <div class="flex justify-between text-amber-300"><span>Ganancia Bruta:</span><b>$${bruta}</b></div>
-        <div class="flex justify-between text-emerald-400 text-sm"><span>Ganancia Neta (${margen}%):</span><b>$${neta}</b></div>
-      `;
-    }
-
-    async function saveCalcRecipe() {
-      const ingSum = state.calcIngs.reduce((a, b) => a + Number(b.costo || 0), 0);
-      const empaque = Number(document.getElementById('calcEmp').value || 0);
-      const operativo = Number(document.getElementById('calcOp').value || 0);
-      const precio_venta = Number(document.getElementById('calcPrice').value || 0);
-      const costo_total = ingSum + empaque + operativo;
-      await apiPost({ action: 'saveRecipe', pin: state.adminPin, recipe: {
-        nombre: document.getElementById('calcName').value || 'Receta sin nombre',
-        ingredientes: state.calcIngs, empaque, operativo, costo_total, precio_venta,
-        ganancia_bruta: precio_venta - (ingSum + empaque), ganancia_neta: precio_venta - costo_total
-      }});
-      alert('Receta guardada en la pestaña Recetas de Google Sheets');
-    }
-
-    // EDITOR DE MENÚ + DRIVE + CONFIGURACIÓN
+    // 6. EDITOR DE MENÚ + DRIVE + CONFIGURACIÓN
     function renderAdminMenu() {
       const cfg = state.adminData.config;
       const isEdit = Boolean(state.editingMenuId);
@@ -906,23 +1471,14 @@
               <label class="text-[11px] font-bold text-slate-500">Categoría</label>
               <input id="emCat" list="catSuggestions" placeholder="Alitas, Hamburguesas..." class="w-full border border-slate-200 rounded-lg p-2 select-text" />
               <datalist id="catSuggestions">
-                <option value="Alitas"></option>
-                <option value="Boneless"></option>
-                <option value="Hamburguesas"></option>
-                <option value="Combos"></option>
-                <option value="Papas y Entradas"></option>
-                <option value="Bebidas"></option>
+                <option value="Alitas"></option><option value="Boneless"></option>
+                <option value="Hamburguesas"></option><option value="Combos"></option>
+                <option value="Papas y Entradas"></option><option value="Bebidas"></option>
               </datalist>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
-              <div>
-                <label class="text-[11px] font-bold text-slate-500">Precio $</label>
-                <input id="emPrecio" type="number" oninput="updateEditorMargin()" placeholder="155" class="w-full border border-slate-200 rounded-lg p-2 font-bold select-text" />
-              </div>
-              <div>
-                <label class="text-[11px] font-bold text-slate-500">Costo $</label>
-                <input id="emCosto" type="number" oninput="updateEditorMargin()" placeholder="65" class="w-full border border-slate-200 rounded-lg p-2 select-text" />
-              </div>
+              <div><label class="text-[11px] font-bold text-slate-500">Precio $</label><input id="emPrecio" type="number" oninput="updateEditorMargin()" placeholder="155" class="w-full border border-slate-200 rounded-lg p-2 font-bold select-text" /></div>
+              <div><label class="text-[11px] font-bold text-slate-500">Costo $</label><input id="emCosto" type="number" oninput="updateEditorMargin()" placeholder="65" class="w-full border border-slate-200 rounded-lg p-2 select-text" /></div>
             </div>
           </div>
 
@@ -933,15 +1489,12 @@
             <input id="emDesc" placeholder="Ej. Crujientes bañados en tu salsa favorita con ranch." class="w-full border border-slate-200 rounded-lg p-2 select-text" />
           </div>
 
-          <!-- URL de Imagen + Botón Subir desde Celular -->
           <div class="flex gap-2.5 items-center">
             <img id="emPreview" src="https://via.placeholder.com/100?text=Foto" class="w-16 h-16 rounded-xl object-cover bg-slate-100 border shrink-0" />
             <div class="flex-1 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <label class="text-[11px] font-bold text-slate-500">Imagen del platillo</label>
-                <label for="emFile" id="btnUploadImg" class="cursor-pointer bg-slate-900 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold active:scale-95 transition">
-                  📷 Subir foto
-                </label>
+                <label for="emFile" id="btnUploadImg" class="cursor-pointer bg-slate-900 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold active:scale-95 transition">📷 Subir foto</label>
                 <input id="emFile" type="file" accept="image/*" onchange="handleImageUpload(this)" class="hidden" />
               </div>
               <input id="emImg" type="url" oninput="previewEditorImage()" placeholder="Pega una URL o sube una foto..." class="w-full border border-slate-200 rounded-lg p-2 select-text" />
@@ -949,17 +1502,10 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="text-[11px] font-bold text-slate-500">Salsas (separadas por coma)</label>
-              <input id="emSalsas" placeholder="BBQ, Mango Habanero, Búfalo" class="w-full border border-slate-200 rounded-lg p-2 select-text" />
-            </div>
-            <div>
-              <label class="text-[11px] font-bold text-slate-500">Ingredientes quitables (por coma)</label>
-              <input id="emIngs" placeholder="Lechuga, Jitomate, Cebolla" class="w-full border border-slate-200 rounded-lg p-2 select-text" />
-            </div>
+            <div><label class="text-[11px] font-bold text-slate-500">Salsas (por coma)</label><input id="emSalsas" placeholder="BBQ, Mango Habanero, Búfalo" class="w-full border border-slate-200 rounded-lg p-2 select-text" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Ingredientes quitables (por coma)</label><input id="emIngs" placeholder="Lechuga, Jitomate, Cebolla" class="w-full border border-slate-200 rounded-lg p-2 select-text" /></div>
           </div>
 
-          <!-- Constructor visual de Extras -->
           <div class="bg-slate-50 p-2.5 rounded-xl space-y-2">
             <div class="flex justify-between items-center">
               <span class="text-[11px] font-bold text-slate-600">Extras con costo adicional</span>
@@ -973,7 +1519,6 @@
           </button>
         </div>
 
-        <!-- LISTA DE PLATILLOS ACTUALES -->
         <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2 text-xs">
           <h3 class="font-extrabold text-sm">🍔 Platillos en el Menú (${state.adminData.menu.length})</h3>
           ${state.adminData.menu.map(m => {
@@ -997,9 +1542,8 @@
           }).join('')}
         </div>
 
-        <!-- CONFIGURACIÓN GENERAL -->
         <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5 text-xs">
-          <h3 class="font-extrabold text-sm">⚙️ Reglas de Puntos y Negocio</h3>
+          <h3 class="font-extrabold text-sm">⚙️ Reglas de Puntos, Negocio y Seguridad</h3>
           <div class="grid grid-cols-2 gap-2">
             <div><label>WhatsApp (521...)</label><input id="cfgWa" value="${cfg.whatsapp||''}" class="w-full border rounded-lg p-1.5 select-text" /></div>
             <div><label>Envío MXN</label><input id="cfgEnv" type="number" value="${cfg.costo_envio||35}" class="w-full border rounded-lg p-1.5 select-text" /></div>
@@ -1007,11 +1551,12 @@
             <div><label>Valor de 1 pt ($)</label><input id="cfgValPt" type="number" value="${cfg.valor_punto_mxn||1}" class="w-full border rounded-lg p-1.5 select-text" /></div>
             <div><label>Compras para bono</label><input id="cfgMeta" type="number" value="${cfg.compras_para_bono||5}" class="w-full border rounded-lg p-1.5 select-text" /></div>
             <div><label>Puntos de bono</label><input id="cfgBono" type="number" value="${cfg.puntos_bono||50}" class="w-full border rounded-lg p-1.5 select-text" /></div>
+            <div><label>Gasto op. / pedido $</label><input id="cfgOp" type="number" value="${cfg.gasto_operativo_pedido||15}" class="w-full border rounded-lg p-1.5 select-text" /></div>
+            <div><label>PIN Propietario</label><input id="cfgPin" type="text" value="${cfg.pin_admin||'1234'}" class="w-full border rounded-lg p-1.5 select-text" /></div>
           </div>
-          <button onclick="saveAdminConfig()" class="w-full bg-slate-900 text-white py-2 rounded-xl font-bold">Guardar Configuración</button>
+          <button onclick="saveAdminConfig()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-bold">Guardar Configuración</button>
         </div>
       `;
-
       renderEditorExtras();
     }
 
@@ -1021,7 +1566,6 @@
       state.editingMenuId = m.id;
       try { state.editorExtras = m.extras_json ? JSON.parse(m.extras_json) : []; } catch (e) { state.editorExtras = []; }
       renderAdminMenu();
-
       document.getElementById('emNombre').value = m.nombre || '';
       document.getElementById('emCat').value = m.categoria || '';
       document.getElementById('emPrecio').value = m.precio || '';
@@ -1030,25 +1574,17 @@
       document.getElementById('emImg').value = m.imagen || '';
       document.getElementById('emSalsas').value = m.salsas || '';
       document.getElementById('emIngs').value = m.ingredientes_base || '';
-
       previewEditorImage();
       updateEditorMargin();
       document.getElementById('adminContent').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function resetMenuForm() {
-      state.editingMenuId = null;
-      state.editorExtras = [];
-      renderAdminMenu();
-    }
+    function resetMenuForm() { state.editingMenuId = null; state.editorExtras = []; renderAdminMenu(); }
 
     function renderEditorExtras() {
       const wrap = document.getElementById('emExtrasList');
       if (!wrap) return;
-      if (!state.editorExtras.length) {
-        wrap.innerHTML = `<p class="text-[11px] text-slate-400">Sin extras configurados.</p>`;
-        return;
-      }
+      if (!state.editorExtras.length) { wrap.innerHTML = `<p class="text-[11px] text-slate-400">Sin extras configurados.</p>`; return; }
       wrap.innerHTML = state.editorExtras.map((ex, i) => `
         <div class="flex gap-1.5">
           <input value="${ex.nombre || ''}" oninput="state.editorExtras[${i}].nombre=this.value" placeholder="Ej. Papas chicas" class="flex-1 bg-white border border-slate-200 rounded-lg p-1.5 select-text" />
@@ -1058,15 +1594,8 @@
       `).join('');
     }
 
-    function addEditorExtraRow() {
-      state.editorExtras.push({ nombre: '', precio: 20 });
-      renderEditorExtras();
-    }
-
-    function previewEditorImage() {
-      const url = document.getElementById('emImg').value.trim();
-      document.getElementById('emPreview').src = url || 'https://via.placeholder.com/100?text=Foto';
-    }
+    function addEditorExtraRow() { state.editorExtras.push({ nombre: '', precio: 20 }); renderEditorExtras(); }
+    function previewEditorImage() { document.getElementById('emPreview').src = document.getElementById('emImg').value.trim() || 'https://via.placeholder.com/100?text=Foto'; }
 
     function compressImage(file, maxWidth = 900, quality = 0.8) {
       return new Promise((resolve, reject) => {
@@ -1074,14 +1603,13 @@
         reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
         reader.onload = e => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Formato de imagen no compatible'));
+          img.onerror = () => reject(new Error('Formato no compatible'));
           img.onload = () => {
             const scale = Math.min(1, maxWidth / img.width);
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = e.target.result;
@@ -1093,29 +1621,18 @@
     async function handleImageUpload(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-
       const labelBtn = document.getElementById('btnUploadImg');
       labelBtn.textContent = '⏳ Subiendo...';
       labelBtn.classList.add('opacity-60', 'pointer-events-none');
-
       try {
         const base64 = await compressImage(file, 900, 0.8);
         document.getElementById('emPreview').src = base64;
-
-        const cleanName = (document.getElementById('emNombre').value.trim() || 'platillo')
-          .toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now();
-
-        const res = await apiPost({
-          action: 'uploadImage',
-          pin: state.adminPin,
-          base64,
-          mimeType: 'image/jpeg',
-          fileName: cleanName
-        });
-
+        const cleanName = (document.getElementById('emNombre').value.trim() || 'platillo').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now();
+        const res = await apiPost({ action: 'uploadImage', pin: state.adminPin, base64, mimeType: 'image/jpeg', fileName: cleanName });
         if (!res.ok) throw new Error(res.error);
         document.getElementById('emImg').value = res.url;
         previewEditorImage();
+        showToast('Foto subida a Google Drive');
       } catch (err) {
         alert('Error al subir imagen: ' + err.message);
       } finally {
@@ -1134,9 +1651,7 @@
         const margen = Math.round((ganancia / precio) * 100);
         box.textContent = `Ganancia bruta: $${ganancia} MXN (${margen}% de margen)`;
         box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-      }
+      } else box.classList.add('hidden');
     }
 
     async function saveMenuForm() {
@@ -1146,82 +1661,60 @@
       const costo = Number(document.getElementById('emCosto').value || 0);
       if (!nombre || precio <= 0) return alert('Ingresa al menos el nombre y un precio válido.');
 
-      const extrasLimpios = state.editorExtras
-        .filter(e => e.nombre && e.nombre.trim())
-        .map(e => ({ nombre: e.nombre.trim(), precio: Number(e.precio || 0) }));
-
+      const extrasLimpios = state.editorExtras.filter(e => e.nombre && e.nombre.trim()).map(e => ({ nombre: e.nombre.trim(), precio: Number(e.precio || 0) }));
       const btn = document.getElementById('btnSaveMenu');
-      btn.disabled = true;
-      btn.textContent = 'Guardando en Google Sheets...';
-
+      btn.disabled = true; btn.textContent = 'Guardando...';
       try {
         const res = await apiPost({
-          action: 'saveMenuItem',
-          pin: state.adminPin,
+          action: 'saveMenuItem', pin: state.adminPin,
           item: {
-            id: state.editingMenuId,
-            categoria,
-            nombre,
+            id: state.editingMenuId, categoria, nombre,
             descripcion: document.getElementById('emDesc').value.trim(),
-            precio,
-            costo,
-            imagen: document.getElementById('emImg').value.trim(),
+            precio, costo, imagen: document.getElementById('emImg').value.trim(),
             ingredientes_base: document.getElementById('emIngs').value.trim(),
             salsas: document.getElementById('emSalsas').value.trim(),
-            extras: extrasLimpios,
-            disponible: true
+            extras: extrasLimpios, disponible: true
           }
         });
         if (!res.ok) throw new Error(res.error);
-        state.editingMenuId = null;
-        state.editorExtras = [];
-        await loadAdminData();
-        renderAdminMenu();
-        init();
-      } catch (err) {
-        alert('Error al guardar: ' + err.message);
-      } finally {
-        btn.disabled = false;
-      }
+        state.editingMenuId = null; state.editorExtras = [];
+        await loadAdminData(); renderAdminMenu(); init();
+        showToast('Platillo guardado');
+      } catch (err) { alert('Error: ' + err.message); }
+      finally { btn.disabled = false; }
     }
 
     async function saveAdminConfig() {
+      const newPin = document.getElementById('cfgPin').value.trim() || '1234';
       await apiPost({ action: 'saveConfig', pin: state.adminPin, config: {
         whatsapp: document.getElementById('cfgWa').value,
         costo_envio: document.getElementById('cfgEnv').value,
         puntos_por_10_pesos: document.getElementById('cfgPts10').value,
         valor_punto_mxn: document.getElementById('cfgValPt').value,
         compras_para_bono: document.getElementById('cfgMeta').value,
-        puntos_bono: document.getElementById('cfgBono').value
+        puntos_bono: document.getElementById('cfgBono').value,
+        gasto_operativo_pedido: document.getElementById('cfgOp').value,
+        pin_admin: newPin
       }});
-      alert('Configuración guardada'); init();
+      state.adminPin = newPin;
+      await loadAdminData(); init();
+      showToast('Configuración guardada');
     }
 
-    async function toggleMenuItem(id) {
-      await apiPost({ action: 'toggleMenuItem', pin: state.adminPin, id });
-      await loadAdminData(); renderAdminMenu(); init();
-    }
-
+    async function toggleMenuItem(id) { await apiPost({ action: 'toggleMenuItem', pin: state.adminPin, id }); await loadAdminData(); renderAdminMenu(); init(); }
     async function deleteMenuItem(id, nombre) {
-      if (!confirm(`¿Eliminar "${nombre}" del menú permanentemente?`)) return;
+      if (!confirm(`¿Eliminar "${nombre}" del menú?`)) return;
       const res = await apiPost({ action: 'deleteMenuItem', pin: state.adminPin, id });
       if (!res.ok) return alert(res.error);
-      if (state.editingMenuId === id) {
-        state.editingMenuId = null;
-        state.editorExtras = [];
-      }
-      await loadAdminData();
-      renderAdminMenu();
-      init();
+      if (state.editingMenuId === id) { state.editingMenuId = null; state.editorExtras = []; }
+      await loadAdminData(); renderAdminMenu(); init();
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
     init();
